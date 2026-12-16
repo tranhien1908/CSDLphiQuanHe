@@ -1,0 +1,14 @@
+:root {
+  --background-brand: #e80104;
+  --color-brand: #e80104;
+  /* --background-brand: #0178e8;
+  --color-brand: #0178e8; */
+  --color-green: #81c408;
+}
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box; /* Đảm bảo tính toán kích thước chính xác */
+}

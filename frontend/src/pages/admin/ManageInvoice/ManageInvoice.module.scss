@@ -1,0 +1,66 @@
+.container {
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  .top {
+    display: flex;
+    gap: 20px;
+  }
+
+  .bottom {
+    :global {
+      th {
+        text-align: center !important;
+        background: var(--color-brand) !important;
+        color: white !important;
+      }
+    }
+    .table_action {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      svg {
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.content_popover {
+  span {
+    font-weight: 600;
+  }
+}
+
+.big_title {
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.status {
+  font-weight: bold;
+}
+
+.pending {
+  color: blue;
+}
+
+.paid {
+  color: rgb(15, 213, 235);
+}
+
+.shipped {
+  color: yellowgreen;
+}
+
+.completed {
+  color: green;
+}
+
+.cancelled {
+  color: red;
+}

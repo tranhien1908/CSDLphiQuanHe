@@ -1,0 +1,251 @@
+:root {
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --navy: #0f172a;
+  --background: #f1f5f9;
+  --surface: #ffffff;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.text-primary {
+  color: var(--primary) !important;
+}
+
+.text-secondary {
+  color: var(--muted) !important;
+}
+
+.bg-secondary {
+  background-color: var(--primary) !important;
+}
+
+.btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+.container {
+  max-width: 1320px;
+}
+
+/* Thanh menu */
+.shop-header {
+  background: var(--navy);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
+}
+
+.shop-header .navbar {
+  background: var(--navy) !important;
+  padding: 12px 20px;
+}
+
+.shop-header .navbar-brand h1 {
+  color: #60a5fa !important;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.shop-header .nav-link {
+  color: #e2e8f0 !important;
+  font-weight: 600;
+  padding: 10px 15px !important;
+  border-radius: 8px;
+}
+
+.shop-header .nav-link:hover {
+  background: #1e293b;
+  color: #60a5fa !important;
+}
+
+.shop-header .navbar-collapse,
+.shop-header .navbar-collapse .bg-white {
+  background: var(--navy) !important;
+}
+
+.shop-header .ant-btn {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.shop-header .navbar-toggler {
+  background: white;
+}
+
+/* Banner trang chủ */
+.shop-hero {
+  background: linear-gradient(
+    120deg,
+    #0f172a 0%,
+    #1e3a8a 55%,
+    #2563eb 100%
+  ) !important;
+  color: white;
+  margin-top: 80px;
+  padding: 30px 0;
+  border-radius: 0 0 32px 32px;
+  overflow: hidden;
+}
+
+.shop-hero h1 {
+  color: white !important;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.shop-hero h4 {
+  color: #93c5fd !important;
+  font-weight: 600;
+}
+
+.shop-hero img {
+  border-radius: 22px !important;
+  object-fit: cover;
+  max-height: 320px;
+}
+
+/* Thẻ sản phẩm */
+.laptop-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px !important;
+  overflow: hidden;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.07);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.laptop-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.15);
+}
+
+.laptop-card .fruite-img {
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.laptop-card .ant-image,
+.laptop-card .ant-image img {
+  width: 100%;
+}
+
+.laptop-card .ant-image img {
+  object-fit: contain;
+}
+
+.laptop-card .border {
+  border: none !important;
+  background: white;
+}
+
+.laptop-card h4 {
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.laptop-card .btn {
+  background: var(--primary);
+  border: none !important;
+  color: white !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+}
+
+.laptop-card .btn i {
+  color: white !important;
+}
+
+.laptop-card .btn:hover {
+  background: var(--primary-hover);
+}
+
+/* Bộ lọc sản phẩm */
+.shop-products {
+  padding-top: 24px;
+}
+
+.shop-products h1 {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.shop-products .nav-pills a {
+  border: 1px solid var(--border);
+  background: white !important;
+}
+
+.shop-products .nav-pills a:hover,
+.shop-products .nav-pills a.active {
+  background: var(--primary) !important;
+}
+
+.shop-products .nav-pills a:hover span,
+.shop-products .nav-pills a.active span {
+  color: white !important;
+}
+
+@media (max-width: 767px) {
+  .shop-hero {
+    margin-top: 65px;
+    padding: 10px 0;
+  }
+
+  .shop-hero h1 {
+    font-size: 36px;
+  }
+
+  .shop-header .navbar-brand h1 {
+    font-size: 22px;
+  }
+
+  .shop-products .nav-pills {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Bộ lọc sản phẩm */
+.form-select {
+  min-height: 44px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.form-select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.form-label {
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.laptop-card {
+  transition: transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.laptop-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+}

@@ -1,0 +1,14 @@
+HƯỚNG DẪN CHẠY DỰ ÁN
+Trong Source_Code_Laptop_shop:
+- Với MongoDB, import các file json trong folder csdl
+- Với backend: 
+  - .env: Thiết lập MONGO_URI= Để connect được tới mongodb
+  - npm install
+  - npm start
+- Với frontend:
+  - npm install
+  - npm run dev
+
+Tài khoản admin: 
+	admin@gmail.com
+	123456
