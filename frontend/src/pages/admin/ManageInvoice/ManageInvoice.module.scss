@@ -2,70 +2,62 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-
+  min-width: 0;
   padding: 24px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 18px;
   color: #1e293b;
-
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
 }
 
-/* Tiêu đề */
-.big_title {
-  color: #0f172a;
-  font-size: 26px;
-  font-weight: 800;
-  margin: 0;
+.eyebrow {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
-/* Tìm kiếm và bộ lọc */
+.big_title {
+  margin: 8px 0;
+  color: #0f172a;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.subtitle {
+  margin: 0;
+  color: #64748b;
+}
+
 .top {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
 
-  :global(.ant-input-group-wrapper) {
-    width: 280px;
+  :global(.ant-input-search) {
+    width: 300px;
     max-width: 100%;
   }
 
   :global(.ant-select) {
-    min-width: 170px;
+    min-width: 180px;
   }
 }
 
-/* Bảng hóa đơn */
 .bottom {
   min-width: 0;
-  overflow-x: auto;
-
-  :global(.ant-table) {
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    overflow: hidden;
-  }
 
   :global(.ant-table-thead > tr > th) {
     background: #1e3a8a !important;
-    color: #ffffff !important;
-    text-align: left !important;
-    padding: 14px 12px !important;
-    font-size: 14px;
+    color: white !important;
     font-weight: 700;
     white-space: nowrap;
-  }
-
-  :global(.ant-table-thead > tr > th::before) {
-    background: rgba(255, 255, 255, 0.2) !important;
+    padding: 14px 12px !important;
   }
 
   :global(.ant-table-tbody > tr > td) {
     padding: 14px 12px !important;
-    color: #334155;
-    font-size: 14px;
     vertical-align: middle;
   }
 
@@ -74,32 +66,27 @@
   }
 }
 
-/* Nút sửa và xóa */
 .table_action {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-
-  svg {
-    cursor: pointer;
-    transition: transform 0.2s;
-  }
-
-  svg:hover {
-    transform: scale(1.15);
-  }
+  gap: 8px;
 }
 
-/* Nhãn trạng thái */
-.status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.viewButton {
+  color: #2563eb;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
 
+.totalPrice {
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.status {
+  display: inline-block;
   padding: 5px 12px;
   border-radius: 20px;
-
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -130,38 +117,17 @@
   color: #b91c1c;
 }
 
-.content_popover {
-  span {
-    font-weight: 600;
-  }
-}
-
 @media (max-width: 767px) {
   .container {
     padding: 14px;
-    gap: 16px;
-    border-radius: 12px;
-  }
-
-  .big_title {
-    font-size: 22px;
   }
 
   .top {
     flex-direction: column;
-    align-items: stretch;
 
-    :global(.ant-input-group-wrapper),
+    :global(.ant-input-search),
     :global(.ant-select) {
       width: 100%;
-    }
-  }
-
-  .bottom {
-    :global(.ant-table-thead > tr > th),
-    :global(.ant-table-tbody > tr > td) {
-      padding: 10px !important;
-      font-size: 13px;
     }
   }
 }

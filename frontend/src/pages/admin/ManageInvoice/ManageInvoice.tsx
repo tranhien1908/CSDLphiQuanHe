@@ -1,173 +1,173 @@
-import { Input, message, Select, Table } from "antd";
-import styles from "./ManageInvoice.module.scss";
+import { Button, Input, message, Popconfirm, Select, Table } from "antd";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { laptopService } from "../../../core/services/laptop.service";
-import { FaPenToSquare } from "react-icons/fa6";
-import { AiOutlineDelete } from "react-icons/ai";
-import { columns, STATUS_INVOICE } from "./utils";
 import { useState } from "react";
-import { useStoreContext } from "../../../context/MyContext";
+import { AiOutlineDelete, AiOutlineEye } from "react-icons/ai";
+import { FaPenToSquare } from "react-icons/fa6";
+import styles from "./ManageInvoice.module.scss";
+import { columns, STATUS_INVOICE } from "./utils";
 import { invoiceService } from "../../../core/services/invoice.service";
 import ModalFormInvoice from "../../../components/features/ModalFormInvoice/ModalFormInvoice";
-const { Search } = Input;
-
-export type InvoiceStatus =
-  | "pending"
-  | "paid"
-  | "shipped"
-  | "completed"
-  | "cancelled";
 
 const ManageInvoice = () => {
-  const [isShowModal, setIsShowModal] = useState(false);
-  const { options } = useStoreContext();
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [isShowUpdate, setIsShowUpdate] = useState(false);
-  const [_id, set_id] = useState(null);
   const [status, setStatus] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mode, setMode] = useState<"view" | "edit">("view");
 
-  const { data, refetch } = useQuery({
+  const { data, refetch, isLoading, isError } = useQuery({
     queryKey: ["invoices", phoneNumber, status],
-    queryFn: () => invoiceService.getAllInvoices({ phoneNumber, status }),
+    queryFn: () =>
+      invoiceService.getAllInvoices({ phoneNumber, status }),
   });
 
-  const { mutate: deleteMutation } = useMutation({
-    mutationFn: invoiceService.deleteInvoice,
-    onSuccess: () => {
-      message.success("Xóa thành công.");
-      refetch();
-    },
-    onError: () => {
-      message.error("Xóa thất bại, đã có lỗi xảy ra.");
-    },
+  const detailQuery = useQuery({
+    queryKey: ["item-invoice", selectedId],
+    queryFn: () => invoiceService.getOneInvoice(selectedId),
+    enabled: Boolean(selectedId),
   });
 
-  const getNamebyKeyOptions = (key: string, label: string) => {
-    const data = options?.[label].find((item: any) => item.key === key);
-    return data?.name;
-  };
-
-  const datas: any = data?.map((item: any) => {
-    return {
-      key: item?._id,
-      id: item?._id,
-      name: item?.user?.name,
-      address: item?.address,
-      phoneNumber: item?.phoneNumber,
-      updateAt: new Date(item?.updatedAt).toLocaleDateString(), // Định dạng ngày
-      status: (
-        <div className={`${styles.status} ${styles[`${item?.status}`]}`}>
-          {STATUS_INVOICE?.[item?.status as InvoiceStatus]}
-        </div>
-      ),
-      total: item?.totalAmount?.toLocaleString(), // Định dạng tiền tệ
-      action: (
-        <div className={styles.table_action}>
-          <FaPenToSquare
-            onClick={() => {
-              setIsShowUpdate(true);
-              set_id(item?._id);
-            }}
-            size={20}
-            color="green"
-          />
-          <AiOutlineDelete
-            onClick={() => deleteMutation(item?._id)}
-            size={20}
-            color="red"
-          />
-        </div>
-      ),
-    };
-  });
-
-  const { mutate: addNewLaptop } = useMutation({
-    mutationFn: laptopService.createLaptop,
-    onSuccess: () => {
-      message.success("Laptop mới được tạo thành công.");
-      refetch();
-    },
-    onError: (err: any) => {
-      const error = err.response.data.error;
-      message.error(error);
-    },
-  });
-
-  const { mutate: updateLaptop } = useMutation({
+  const updateMutation = useMutation({
     mutationFn: invoiceService.updateInvoice,
     onSuccess: () => {
-      message.success("Cập nhật thông tin thành công.");
+      message.success("Đã cập nhật trạng thái");
+      setSelectedId(null);
       refetch();
     },
-    onError: (err: any) => {
-      const error = err.response.data.error;
-      message.error(error);
+    onError: () => message.error("Không thể cập nhật đơn hàng"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: invoiceService.deleteInvoice,
+    onSuccess: () => {
+      message.success("Đã xóa đơn hàng");
+      refetch();
     },
+    onError: () => message.error("Không thể xóa đơn hàng"),
   });
 
-  const { data: item } = useQuery({
-    queryKey: ["item-invoice", _id],
-    queryFn: () => (_id ? invoiceService.getOneInvoice(_id) : null),
-  });
-
-  const handleUpdate = (values: any) => {
-    updateLaptop({ ...values });
+  const openInvoice = (id: string, nextMode: "view" | "edit") => {
+    setMode(nextMode);
+    setSelectedId(id);
   };
 
-  const optionss = Object.entries(STATUS_INVOICE).map(([value, label]) => ({
-    value,
-    label,
+  const rows = (Array.isArray(data) ? data : []).map((item: any) => ({
+    key: item._id,
+    id: item._id,
+    name: item.user?.name || "—",
+    address: item.address || "—",
+    phoneNumber: item.phoneNumber || "—",
+    updateAt: item.updatedAt
+      ? new Date(item.updatedAt).toLocaleDateString("vi-VN")
+      : "—",
+    status: (
+      <span className={`${styles.status} ${styles[item.status] || ""}`}>
+        {STATUS_INVOICE[item.status as keyof typeof STATUS_INVOICE] || item.status}
+      </span>
+    ),
+    total: (
+      <strong className={styles.totalPrice}>
+        {Number(item.totalAmount).toLocaleString("vi-VN")} ₫
+      </strong>
+    ),
+    action: (
+      <div className={styles.table_action}>
+        <Button
+          className={styles.viewButton}
+          icon={<AiOutlineEye size={18} />}
+          onClick={() => openInvoice(item._id, "view")}
+          aria-label="Xem chi tiết"
+        />
+
+        <Button
+          icon={<FaPenToSquare />}
+          onClick={() => openInvoice(item._id, "edit")}
+          aria-label="Sửa trạng thái"
+        />
+
+        <Popconfirm
+          title="Xóa đơn hàng?"
+          description="Bạn có chắc muốn xóa đơn hàng này?"
+          okText="Xóa"
+          cancelText="Hủy"
+          okButtonProps={{ danger: true }}
+          onConfirm={() => deleteMutation.mutate(item._id)}
+        >
+          <Button
+            danger
+            icon={<AiOutlineDelete size={18} />}
+            aria-label="Xóa đơn hàng"
+          />
+        </Popconfirm>
+      </div>
+    ),
   }));
 
   return (
     <div className={styles.container}>
-      <ModalFormInvoice
-        onSubmit={addNewLaptop}
-        visible={isShowModal}
-        onCancel={setIsShowModal}
-      />
-      <ModalFormInvoice
-        onSubmit={handleUpdate}
-        visible={isShowUpdate}
-        onCancel={setIsShowUpdate}
-        title={`CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG`}
-        item={item}
-      />
-      <div className={styles.big_title}>Danh sách đơn hàng</div>
-      <div className={styles.top}>
-        <div>
-          <Search
-            allowClear
-            onSearch={(value) => setPhoneNumber(value)}
-            placeholder="Tìm so điện thoại "
-          />
-        </div>
-        <Select
-          onChange={(values) => setStatus(values)}
-          placeholder="Chọn trạng thái"
-          style={{ width: 150 }}
-        >
-          <Select.Option key="">Tất cả</Select.Option>
-          {optionss.map((option) => (
-            <Select.Option key={option.value} value={option.value}>
-              {option.label}
-            </Select.Option>
-          ))}
-        </Select>
+      <div>
+        <div className={styles.eyebrow}>NEXA ADMIN</div>
+        <h1 className={styles.big_title}>Quản lý đơn hàng</h1>
+        <p className={styles.subtitle}>
+          Theo dõi đơn hàng và cập nhật trạng thái.
+        </p>
       </div>
+
+      <div className={styles.top}>
+        <Input.Search
+          size="large"
+          allowClear
+          placeholder="Tìm số điện thoại..."
+          onSearch={(value) => setPhoneNumber(value.trim())}
+          onChange={(e) => {
+            if (!e.target.value) setPhoneNumber("");
+          }}
+        />
+
+        <Select
+          size="large"
+          value={status}
+          onChange={setStatus}
+          options={[
+            { value: "", label: "Tất cả trạng thái" },
+            ...Object.entries(STATUS_INVOICE).map(([value, label]) => ({
+              value,
+              label,
+            })),
+          ]}
+        />
+      </div>
+
+      {isError && <p>Không tải được đơn hàng. Hãy kiểm tra backend.</p>}
+
       <div className={styles.bottom}>
         <Table
-          columns={columns}
-          dataSource={datas}
+          columns={columns.filter((column: any) => column.dataIndex !== "id")}
+          dataSource={rows}
           rowKey="id"
-          scroll={{ x: 1150 }}
+          loading={isLoading}
+          scroll={{ x: 1050 }}
           pagination={{
             pageSize: 7,
             showSizeChanger: true,
-            showTotal: (total) => `Tổng ${total} đơn hàng`
+            showTotal: (total) => `Tổng ${total} đơn hàng`,
           }}
         />
       </div>
+
+      <ModalFormInvoice
+        visible={Boolean(selectedId)}
+        onCancel={() => setSelectedId(null)}
+        item={detailQuery.data}
+        loading={detailQuery.isLoading}
+        error={detailQuery.isError}
+        saving={updateMutation.isPending}
+        readOnly={mode === "view"}
+        onSubmit={(values: { status: string }) => {
+          if (selectedId) {
+            updateMutation.mutate({ id: selectedId, status: values.status });
+          }
+        }}
+      />
     </div>
   );
 };
