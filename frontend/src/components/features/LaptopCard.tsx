@@ -1,145 +1,241 @@
-import { Image, message } from "antd";
+import { message } from "antd";
 import { useStoreContext } from "../../context/MyContext";
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const LaptopCard = ({ item }: any) => {
-  const { options } = useStoreContext();
-  const { user, setIsChange, isChange } = useStoreContext();
-  const [localData, setLocalData] = useState<any>([]);
+type LaptopCardProps = {
+  item: {
+    _id: string;
+    name: string;
+    brand: string;
+    price: number;
+    quantity?: number;
+    image?: string;
+    specs?: {
+      processor?: string;
+      ram?: string;
+      storage?: string;
+      screen?: string;
+    };
+  };
+};
+
+type CartItem = {
+  id: string;
+  quantity: number;
+};
+
+const LaptopCard = ({ item }: LaptopCardProps) => {
+  const { options, user, setIsChange } = useStoreContext();
   const navigate = useNavigate();
-  const getNamebyKeyOptions = (key: string, label: string) => {
-    const data = options?.[label].find((item: any) => item.key === key);
-    return data?.name;
+
+  const getOptionName = (
+    key: string | undefined,
+    category: string
+  ) => {
+    if (!key) return "Chưa cập nhật";
+
+    const list = options?.[category];
+
+    return Array.isArray(list)
+      ? list.find((option: any) => option.key === key)?.name || key
+      : key;
   };
 
-  useEffect(() => {
-    const loadCart = () => {
-      const storedCart = localStorage.getItem(`CART_${user?.id}`);
-      setLocalData(storedCart ? JSON.parse(storedCart) : []);
-    };
+  const brand = getOptionName(item.brand, "brands");
 
-    loadCart();
-  }, [user, isChange]);
+  const outOfStock =
+    item.quantity != null && Number(item.quantity) <= 0;
 
   const addCart = () => {
-  if (item.quantity != null && Number(item.quantity) <= 0) {
-    message.warning("Sản phẩm đã hết hàng");
-    return;
-  }
-    const oldItem = localData.find((i: any) => i?.id == item?._id);
-    const otherItem = localData.filter((i: any) => i?.id != item?._id);
-    if (oldItem) {
-      localStorage.setItem(
-        `CART_${user?.id}`,
-        JSON.stringify([
-          ...otherItem,
-          { id: oldItem?.id, quantity: Number(oldItem?.quantity + 1) },
-        ])
-      );
-    } else {
-      localStorage.setItem(
-        `CART_${user?.id}`,
-        JSON.stringify([...localData, { id: item?._id, quantity: 1 }])
-      );
+    if (!user) {
+      navigate("/login");
+      return;
     }
-    message.success("Đã thêm sản phẩm vào giỏ hàng");
-    setIsChange(!isChange);
+
+    if (outOfStock) {
+      message.warning("Sản phẩm đã hết hàng");
+      return;
+    }
+
+    try {
+      const cartKey = `CART_${user.id}`;
+      const stored = localStorage.getItem(cartKey);
+      const parsed = stored ? JSON.parse(stored) : [];
+
+      const cart: CartItem[] = Array.isArray(parsed)
+        ? parsed
+        : [];
+
+      const existing = cart.find(
+        (entry) => entry.id === item._id
+      );
+
+      const currentQuantity = existing?.quantity || 0;
+
+      if (
+        item.quantity != null &&
+        currentQuantity >= Number(item.quantity)
+      ) {
+        message.warning("Đã đạt số lượng tồn kho");
+        return;
+      }
+
+      const nextCart = existing
+        ? cart.map((entry) =>
+            entry.id === item._id
+              ? {
+                  ...entry,
+                  quantity: entry.quantity + 1
+                }
+              : entry
+          )
+        : [...cart, { id: item._id, quantity: 1 }];
+
+      localStorage.setItem(
+        cartKey,
+        JSON.stringify(nextCart)
+      );
+
+      setIsChange((previous: boolean) => !previous);
+
+      message.success("Đã thêm sản phẩm vào giỏ hàng");
+    } catch {
+      message.error("Không thể cập nhật giỏ hàng");
+    }
   };
 
   return (
-    <div className="col-md-6 col-lg-4 col-xl-3">
-      <div
-        className="rounded position-relative fruite-item laptop-card"
-        style={{ height: 420 }}
-      >
-        <div className="fruite-img">
-          <Image
-            src={item?.image}
-            height={200}
-            preview={false}
-            alt={item?.name}
-          />
-        </div>
-        <div
-          className="text-white bg-secondary px-3 py-1 rounded position-absolute"
-          style={{ top: "10px", left: "10px" }}
-        >
-          {getNamebyKeyOptions(item?.brand, "brands")}
-        </div>
-        <div
-          className="p-4 border border-secondary border-top-0 rounded-bottom d-flex flex-column justify-content-between"
-          style={{ height: 220, padding: "20px" }}
-        >
-          <div className="d-flex flex-column justify-content-between h-100">
-            <div>
-              <h4
-                style={{
-                  fontSize: "17px",
-                  fontWeight: 700,
-                  color: "#0f172a"
-                }}
-              >
-                {item?.name}
-              </h4>
+    <div className="col-12 col-sm-6 col-lg-4 col-xl-3">
+      <article className="nexa-product-card">
 
-              <span
-                style={{
-                  display: "inline-block",
-                  padding: "4px 10px",
-                  borderRadius: "20px",
-                  fontSize: "12px",
-                  fontWeight: 600,
-                  background:
-                    item.quantity == null
-                      ? "#f1f5f9"
-                      : item.quantity > 0
-                      ? "#dcfce7"
-                      : "#fee2e2",
-                  color:
-                    item.quantity == null
-                      ? "#64748b"
-                      : item.quantity > 0
-                      ? "#15803d"
-                      : "#b91c1c"
-                }}
-              >
-                {item.quantity == null
-                  ? "Chưa cập nhật tồn kho"
-                  : item.quantity > 0
-                  ? `Còn hàng · ${item.quantity}`
-                  : "Hết hàng"}
+        {/* Hình ảnh sản phẩm */}
+        <div className="nexa-product-image">
+
+          <button
+            type="button"
+            className="nexa-image-link"
+            onClick={() => navigate(`/laptop/${item._id}`)}
+            aria-label={`Xem ${item.name}`}
+          >
+            {item.image ? (
+              <img
+                src={item.image}
+                alt={item.name}
+                loading="lazy"
+              />
+            ) : (
+              <span className="nexa-image-placeholder">
+                <i className="fa fa-laptop"></i>
               </span>
-            </div>
-            <p
-              style={{
-                color: "#2563eb",
-                fontSize: "20px",
-                fontWeight: 700
-              }}
+            )}
+          </button>
+
+          {/* Nhãn thương hiệu */}
+          <span className="nexa-brand-badge">
+            {brand}
+          </span>
+
+        </div>
+
+        {/* Nội dung sản phẩm */}
+        <div className="nexa-product-body">
+
+          {/* Trạng thái tồn kho */}
+          <span
+            className={`nexa-stock-badge ${
+              item.quantity == null
+                ? "stock-unknown"
+                : outOfStock
+                ? "stock-out"
+                : "stock-in"
+            }`}
+          >
+            <span className="nexa-stock-dot"></span>
+
+            {item.quantity == null
+              ? "Chưa cập nhật"
+              : outOfStock
+              ? "Hết hàng"
+              : `Còn hàng · ${item.quantity}`}
+          </span>
+
+          {/* Tên laptop */}
+          <h3 className="nexa-product-name">
+            <button
+              type="button"
+              onClick={() =>
+                navigate(`/laptop/${item._id}`)
+              }
             >
-              {Number(item?.price).toLocaleString()} VND
-            </p>
+              {item.name}
+            </button>
+          </h3>
+
+          {/* Thông số */}
+          <div className="nexa-product-specs">
+
+            <span>
+              <i className="fa fa-microchip"></i>
+              {getOptionName(
+                item.specs?.processor,
+                "processors"
+              )}
+            </span>
+
+            <span>
+              <i className="fa fa-memory"></i>
+              RAM {getOptionName(
+                item.specs?.ram,
+                "ram"
+              )}
+            </span>
+
+            <span>
+              <i className="fa fa-hdd"></i>
+              {getOptionName(
+                item.specs?.storage,
+                "storage"
+              )}
+            </span>
+
           </div>
 
-          <div className="d-flex justify-content-between">
-            <p
-              className="mb-0 d-flex align-items-center"
-              style={{ cursor: "pointer", fontSize: "12px", color: "blue" }}
-              onClick={() => navigate(`/laptop/${item?._id}`)}
-            >
-              Xem chi tiết
-            </p>
-            <p
-              onClick={addCart}
-              className="btn border border-secondary rounded-pill px-3 text-primary mb-0"
-            >
-              <i className="fa fa-shopping-bag me-2 text-primary"></i>
-              Thêm giỏ hàng
-            </p>
+          {/* Giá */}
+          <div className="nexa-product-price">
+            {Number(item.price).toLocaleString("vi-VN")} ₫
           </div>
+
+          {/* Các nút chức năng */}
+          <div className="nexa-product-actions">
+
+            <button
+              type="button"
+              className="nexa-detail-button"
+              onClick={() =>
+                navigate(`/laptop/${item._id}`)
+              }
+            >
+              Chi tiết
+            </button>
+
+            <button
+              type="button"
+              className="nexa-cart-button"
+              onClick={addCart}
+              disabled={outOfStock}
+            >
+              <i className="fa fa-shopping-cart"></i>
+
+              {outOfStock
+                ? "Hết hàng"
+                : "Thêm giỏ"}
+            </button>
+
+          </div>
+
         </div>
-      </div>
+
+      </article>
     </div>
   );
 };

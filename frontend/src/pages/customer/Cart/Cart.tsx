@@ -1,7 +1,6 @@
 import { Button, Image, InputNumber, message, Table } from "antd";
 import { useStoreContext } from "../../../context/MyContext";
 import styles from "./Cart.module.scss";
-import { colorBrand } from "../../../core/config/constant";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { laptopService } from "../../../core/services/laptop.service";
 import { useEffect, useState } from "react";
@@ -13,275 +12,346 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import StripePaymentForm from "../StripePaymentForm";
 
-const stripePromise = loadStripe(
-  "pk_test_51QWC7sFE7w1WdU6Nd4ucIRe7CEiBsBYhWRENwQjw2FngixgPQiqq2muukvAsLAiSYbCKpPZWFOZAi968lsMa1YT900d02La2DU"
-);
+const stripePromise = import.meta.env.VITE_STRIPE_PUBLIC_KEY
+  ? loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY)
+  : null;
+
+type CartItem = {
+  id: string;
+  quantity: number;
+};
 
 const Cart = () => {
   const { user, isChange, setIsChange } = useStoreContext();
-  const [filteredProducts, setFilteredProducts] = useState<any>([]);
-  const [localData, setLocalData] = useState<any>([]);
   const navigate = useNavigate();
 
-  const { data: laptops } = useQuery({
-    queryKey: ["laptops"],
-    queryFn: laptopService.getAllLaptop,
-  });
-
-  const { data: invoices, refetch } = useQuery({
-    queryKey: ["invoices", user.id],
-    queryFn: () => invoiceService.getAllInvoices({ userId: user.id }),
-  });
-
-  useEffect(() => {
-    const loadCart = () => {
-      const storedCart = localStorage.getItem(`CART_${user?.id}`);
-      setLocalData(storedCart ? JSON.parse(storedCart) : []);
-    };
-
-    loadCart();
-  }, [user, isChange]);
-
-  useEffect(() => {
-    const items = localData
-      .map((item: any) => {
-        const product = laptops?.find(
-          (product: any) => product._id === item.id
-        );
-        return product ? { ...product, selectedQuantity: item.quantity } : null;
-      })
-      .filter((product: any) => product !== null);
-
-    setFilteredProducts(items);
-  }, [laptops, localData, isChange]);
-
-  const totalPrice = filteredProducts.reduce((total: any, product: any) => {
-    return total + product.price * product.selectedQuantity;
-  }, 0);
-
-  const columns = [
-    {
-      title: "",
-      dataIndex: "delete",
-      key: "delete",
-      width: "100px",
-    },
-    {
-      title: "Hình ảnh",
-      dataIndex: "image",
-      key: "image",
-      width: "100px",
-    },
-    {
-      title: "Tên",
-      dataIndex: "name",
-      key: "name",
-      width: "200px",
-    },
-    {
-      title: "Đơn giá",
-      dataIndex: "price",
-      key: "price",
-    },
-    {
-      title: "Số lượng",
-      dataIndex: "quantity",
-      key: "quantity",
-      width: "150px",
-    },
-    {
-      title: "Thành tiền",
-      dataIndex: "total",
-      key: "total",
-    },
-  ];
-
-  const handleRemove = (id: string) => {
-    const updatedLocalData = localData.filter((item: any) => item.id !== id);
-    setIsChange(!isChange);
-    localStorage.setItem(`CART_${user?.id}`, JSON.stringify(updatedLocalData));
-  };
-
-  const handlePlus = (id: string, quantity: number) => {
-    const updatedLocalData = localData.map((item: any) =>
-      item.id === id ? { ...item, quantity: quantity + 1 } : item
-    );
-    setIsChange(!isChange);
-    localStorage.setItem(`CART_${user?.id}`, JSON.stringify(updatedLocalData));
-  };
-
-  const handleSub = (id: string, quantity: number) => {
-    if (quantity > 1) {
-      const updatedLocalData = localData.map((item: any) =>
-        item.id === id ? { ...item, quantity: quantity - 1 } : item
-      );
-      setIsChange(!isChange);
-      localStorage.setItem(
-        `CART_${user?.id}`,
-        JSON.stringify(updatedLocalData)
-      );
-    } else {
-      message.warning("Số lượng không thể nhỏ hơn 1");
-    }
-  };
-
-  const [datas, setDatas] = useState([]);
-
-  useEffect(() => {
-    const datass: any = filteredProducts?.map((item: any) => {
-      return {
-        key: item?._id,
-        delete: (
-          <span
-            style={{ cursor: "pointer" }}
-            onClick={() => handleRemove(item?._id)}
-          >
-            X
-          </span>
-        ),
-        image: (
-          <Image src={item?.image} preview={false} width={60} height={60} />
-        ),
-        name: item?.name,
-        price: Number(item?.price).toLocaleString(),
-        quantity: (
-          <InputNumber
-            addonBefore={
-              <span
-                onClick={() => handleSub(item?._id, item?.selectedQuantity)}
-                style={{ cursor: "pointer" }}
-              >
-                -
-              </span>
-            }
-            addonAfter={
-              <span
-                onClick={() => handlePlus(item?._id, item?.selectedQuantity)}
-                style={{ cursor: "pointer" }}
-              >
-                +
-              </span>
-            }
-            value={item?.selectedQuantity}
-            min={0}
-          />
-        ),
-        total: Number(
-          item?.price * Number(item?.selectedQuantity)
-        ).toLocaleString(),
-      };
-    });
-    setDatas(datass);
-  }, [filteredProducts]);
-
+  const [localData, setLocalData] = useState<CartItem[]>([]);
   const [visible, setVisible] = useState(false);
   const [invoiceData, setInvoiceData] = useState<any>(null);
 
-  const { mutate: createInvoiceMutate } = useMutation({
+  const { data: laptops, isLoading } = useQuery({
+    queryKey: ["laptops"],
+    queryFn: () => laptopService.getAllLaptop({}),
+  });
+
+  const { data: invoices, refetch } = useQuery({
+    queryKey: ["invoices", user?.id],
+    queryFn: () =>
+      invoiceService.getAllInvoices({ userId: user?.id }),
+    enabled: Boolean(user?.id),
+  });
+
+  // Đọc giỏ hàng của tài khoản hiện tại
+  useEffect(() => {
+    if (!user?.id) {
+      setLocalData([]);
+      return;
+    }
+
+    try {
+      const stored = localStorage.getItem(`CART_${user.id}`);
+      const parsed = stored ? JSON.parse(stored) : [];
+
+      setLocalData(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setLocalData([]);
+    }
+  }, [user, isChange]);
+
+  // Ghép giỏ hàng với thông tin sản phẩm
+  const filteredProducts = localData
+    .map((entry) => {
+      const product = laptops?.find(
+        (p: any) => p._id === entry.id
+      );
+
+      return product
+        ? { ...product, selectedQuantity: entry.quantity }
+        : null;
+    })
+    .filter((product) => product !== null);
+
+  const totalPrice = filteredProducts.reduce(
+    (total, product) =>
+      total + Number(product.price) * product.selectedQuantity,
+    0
+  );
+
+  const formatPrice = (price: number) =>
+    Number(price).toLocaleString("vi-VN") + " ₫";
+
+  // Lưu thay đổi giỏ hàng
+  const saveCart = (items: CartItem[]) => {
+    if (!user?.id) return;
+
+    try {
+      localStorage.setItem(
+        `CART_${user.id}`,
+        JSON.stringify(items)
+      );
+
+      setLocalData(items);
+      setIsChange(!isChange);
+    } catch {
+      message.error("Không thể lưu giỏ hàng");
+    }
+  };
+
+  const handleRemove = (id: string) => {
+    saveCart(localData.filter((item) => item.id !== id));
+    message.success("Đã xóa sản phẩm khỏi giỏ hàng");
+  };
+
+  const handleQuantity = (id: string, quantity: number) => {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
+
+    const product = laptops?.find(
+      (p: any) => p._id === id
+    );
+
+    if (
+      product?.quantity != null &&
+      quantity > Number(product.quantity)
+    ) {
+      message.warning("Số lượng vượt quá tồn kho");
+      return;
+    }
+
+    saveCart(
+      localData.map((item) =>
+        item.id === id ? { ...item, quantity } : item
+      )
+    );
+  };
+
+  // Tạo hóa đơn
+  const { mutate: createInvoiceMutate, isPending } = useMutation({
     mutationFn: invoiceService.createInvoice,
+
     onSuccess: (res) => {
-      message.success("Hóa đơn tạo thành công");
+      message.success("Hóa đơn đã được tạo");
       localStorage.removeItem(`CART_${user?.id}`);
+      setLocalData([]);
       setInvoiceData(res);
+      setVisible(false);
       setIsChange(!isChange);
       refetch();
     },
-    onError: (err) => {
+
+    onError: () => {
       message.error("Không thể tạo hóa đơn");
     },
   });
 
   const onSubmit = (values: any) => {
-    const items = localData.map((item: any) => ({
+    if (!user?.id || !localData.length) return;
+
+    const items = localData.map((item) => ({
       laptop: item.id,
       quantity: item.quantity,
     }));
-    createInvoiceMutate({ ...values, userId: user.id, items });
+
+    createInvoiceMutate({
+      ...values,
+      userId: user.id,
+      items,
+    });
   };
 
+  // Giữ luồng xử lý sau thanh toán của dự án
   const handlePaymentSuccess = async (invoiceId: string) => {
     try {
       await invoiceService.updateInvoice({
         id: invoiceId,
         status: "paid",
       });
+
+      setInvoiceData(null);
       setIsChange(!isChange);
       refetch();
-      setInvoiceData(null);
-      message.success("Hóa đơn đã được cập nhật trạng thái thành công!");
-    } catch (error) {
-      message.error("Lỗi khi cập nhật trạng thái hóa đơn.");
-      console.error(error);
+
+      message.success("Đã cập nhật trạng thái hóa đơn");
+    } catch {
+      message.error("Không thể cập nhật hóa đơn");
     }
   };
 
-  return (
-    <div className={styles.layout}>
-      <FormBuy
-        filteredProducts={filteredProducts}
-        datas={datas}
-        localData={localData}
-        visible={visible}
-        onSubmit={onSubmit}
-        onCancel={setVisible}
-        title="XÁC NHẬN MUA"
-      />
-      <div className={styles.title}>GIỎ HÀNG</div>
-      <div className={styles.container}>
-        <div className={styles.left}>
-          <Table
-            columns={columns}
-            dataSource={datas}
-            pagination={false}
-          ></Table>
-          <div
-            className="d-flex justify-content-between"
-            style={{ padding: 12 }}
+  const columns = [
+    {
+      title: "Sản phẩm",
+      key: "product",
+      render: (_: unknown, item: any) => (
+        <div className={styles.product}>
+          <div className={styles.productImage}>
+            <Image
+              src={item.image}
+              alt={item.name}
+              preview={false}
+              width={76}
+              height={64}
+            />
+          </div>
+
+          <button
+            type="button"
+            className={styles.productName}
+            onClick={() => navigate(`/laptop/${item._id}`)}
           >
-            <p style={{ color: "black", fontWeight: 600 }}>Tiếp tục mua hàng</p>
-            <Button onClick={() => navigate("/")} size="large">
-              Mua thêm
-            </Button>
-          </div>
+            {item.name}
+          </button>
         </div>
-        <div className={styles.right}>
-          <div className={styles.right_top}>
-            <p>
-              Tạm tính: <span>{Number(totalPrice).toLocaleString()} VND</span>
-            </p>
-            <p>
-              Tổng tiền:{" "}
-              <span
-                style={{ color: colorBrand, fontSize: 20 }}
-                className="fw-bold"
-              >
-                {Number(totalPrice).toLocaleString()} VND
-              </span>
-            </p>
-          </div>
-          {invoiceData && invoiceData.clientSecret ? (
-            <Elements stripe={stripePromise}>
-              <StripePaymentForm
-                clientSecret={invoiceData.clientSecret}
-                invoiceId={invoiceData.invoice._id}
-                user={user}
-                onPaymentSuccess={handlePaymentSuccess}
+      ),
+    },
+
+    {
+      title: "Đơn giá",
+      dataIndex: "price",
+      key: "price",
+      render: (price: number) => formatPrice(price),
+    },
+
+    {
+      title: "Số lượng",
+      key: "quantity",
+      render: (_: unknown, item: any) => (
+        <InputNumber
+          min={1}
+          max={item.quantity ?? undefined}
+          value={item.selectedQuantity}
+          onChange={(value) => {
+            if (value != null) {
+              handleQuantity(item._id, Number(value));
+            }
+          }}
+        />
+      ),
+    },
+
+    {
+      title: "Thành tiền",
+      key: "total",
+      render: (_: unknown, item: any) => (
+        <strong className={styles.amount}>
+          {formatPrice(item.price * item.selectedQuantity)}
+        </strong>
+      ),
+    },
+
+    {
+      title: "",
+      key: "remove",
+      render: (_: unknown, item: any) => (
+        <Button
+          danger
+          type="text"
+          onClick={() => handleRemove(item._id)}
+        >
+          Xóa
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <main className={styles.layout}>
+      <div className={styles.wrapper}>
+        <div className={styles.heading}>
+          <span className={styles.label}>NEXA LAPTOP</span>
+          <h1>Giỏ hàng của bạn</h1>
+          <p>Kiểm tra sản phẩm trước khi thanh toán.</p>
+        </div>
+
+        <FormBuy
+          filteredProducts={filteredProducts}
+          datas={filteredProducts}
+          localData={localData}
+          visible={visible}
+          onSubmit={onSubmit}
+          onCancel={setVisible}
+          title="XÁC NHẬN MUA"
+        />
+
+        <div className={styles.container}>
+          <section className={styles.left}>
+            <h2>Sản phẩm đã chọn</h2>
+
+            <div className={styles.tableWrap}>
+              <Table
+                rowKey="_id"
+                columns={columns}
+                dataSource={filteredProducts}
+                pagination={false}
+                loading={isLoading}
+                locale={{ emptyText: "Giỏ hàng đang trống" }}
               />
-            </Elements>
-          ) : (
-            <Button
-              onClick={() => setVisible(true)}
-              size="large"
-              style={{ width: 200 }}
-              type="primary"
-            >
-              Thanh toán
-            </Button>
-          )}
+            </div>
+
+            <div className={styles.continueShopping}>
+              <Button onClick={() => navigate("/shop")}>
+                ← Tiếp tục mua hàng
+              </Button>
+            </div>
+          </section>
+
+          <aside className={styles.right}>
+            <div className={styles.right_top}>
+              <h2>Thông tin đơn hàng</h2>
+
+              <p>
+                <span>Số sản phẩm</span>
+                <strong>
+                  {filteredProducts.reduce(
+                    (sum, p) => sum + p.selectedQuantity,
+                    0
+                  )}
+                </strong>
+              </p>
+
+              <p>
+                <span>Tạm tính</span>
+                <strong>{formatPrice(totalPrice)}</strong>
+              </p>
+
+              <div className={styles.total}>
+                <span>Tổng tiền</span>
+                <strong>{formatPrice(totalPrice)}</strong>
+              </div>
+            </div>
+
+            {invoiceData?.clientSecret ? (
+              stripePromise ? (
+                <Elements stripe={stripePromise}>
+                  <StripePaymentForm
+                    clientSecret={invoiceData.clientSecret}
+                    invoiceId={invoiceData.invoice._id}
+                    user={user}
+                    onPaymentSuccess={handlePaymentSuccess}
+                  />
+                </Elements>
+              ) : (
+                <p>Chưa cấu hình khóa Stripe công khai.</p>
+              )
+            ) : (
+              <Button
+                type="primary"
+                size="large"
+                block
+                className={styles.checkout}
+                loading={isPending}
+                disabled={!user || filteredProducts.length === 0}
+                onClick={() => setVisible(true)}
+              >
+                Tiến hành thanh toán
+              </Button>
+            )}
+          </aside>
         </div>
+
+        <section className={styles.history}>
+          <InvoiceList invoices={invoices} />
+        </section>
       </div>
-      <InvoiceList invoices={invoices} />
-    </div>
+    </main>
   );
 };
 

@@ -1,63 +1,214 @@
 .layout {
-  padding-top: 100px;
-  background: rgb(214, 214, 214);
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  min-height: 75vh;
+  background: #f1f5f9;
+  padding: 32px 20px 60px;
+  color: #1e293b;
 
-  .title {
-    margin-top: 12px;
-    background: white;
-    width: 100%;
+  .wrapper {
     max-width: 1240px;
-    display: flex;
-    justify-content: center;
-    height: 44px;
-    align-items: center;
-    font-weight: bold;
-    font-size: 20px;
-    border-radius: 4px;
-    color: var(--color-green);
+    margin: 0 auto;
+  }
+
+  .heading {
+    margin-bottom: 26px;
+
+    .label {
+      color: #2563eb;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      margin: 8px 0;
+      color: #0f172a;
+      font-size: clamp(26px, 3vw, 36px);
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0;
+      color: #64748b;
+      font-size: 15px;
+    }
   }
 
   .container {
     display: grid;
-    grid-template-columns: 70% 1fr;
-    gap: 24px;
-    max-width: 1240px;
-    width: 100%;
-    margin-block: 24px;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    align-items: start;
+    gap: 20px;
+  }
 
-    .left,
-    .right_top {
-      background: white;
-      border-radius: 4px;
+  .left,
+  .right {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.05);
+  }
+
+  h2 {
+    margin: 0 0 18px;
+    color: #0f172a;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .tableWrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+  }
+
+  .productImage {
+    width: 80px;
+    height: 70px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+
+    img {
+      object-fit: contain;
+    }
+  }
+
+  .productName {
+    border: none;
+    padding: 0;
+    background: transparent;
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      color: #2563eb;
+    }
+  }
+
+  .amount {
+    color: #2563eb;
+    white-space: nowrap;
+  }
+
+  .continueShopping {
+    margin-top: 20px;
+  }
+
+  .right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .right_top {
+    p,
+    .total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
 
-    .right {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
+    p {
+      color: #64748b;
+      font-size: 14px;
+      margin: 0 0 16px;
 
-      .right_top {
-        > p {
-          color: black;
-          font-weight: 500;
-          display: flex;
-          justify-content: space-between;
-          width: 100%;
-          height: 40px;
-          margin-bottom: 0px;
-          align-items: center;
-          padding-inline: 8px;
-          height: 60px !important;
-
-          &:first-child {
-            border-bottom: 1px solid gray;
-          }
-        }
+      strong {
+        color: #1e293b;
+        text-align: right;
       }
+    }
+  }
+
+  .total {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #e2e8f0;
+    font-weight: 700;
+    color: #0f172a;
+
+    strong {
+      color: #2563eb;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: right;
+    }
+  }
+
+  .checkout {
+    min-height: 46px;
+    background: #2563eb;
+    border-color: #2563eb;
+    border-radius: 10px;
+    font-weight: 700;
+
+    &:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+  }
+
+  .history {
+    margin-top: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px;
+    overflow-x: auto;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    background: #eff6ff !important;
+    color: #1e3a8a;
+    font-weight: 700;
+  }
+
+  :global(.ant-input-number) {
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    .container {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@media (max-width: 575px) {
+  .layout {
+    padding: 20px 12px 36px;
+
+    .left,
+    .right,
+    .history {
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    .container {
+      gap: 14px;
+    }
+
+    h2 {
+      font-size: 18px;
     }
   }
 }

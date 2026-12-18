@@ -1,33 +1,133 @@
 .container {
-  background: white;
-  border-radius: 8px;
-  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 
-  .top {
-    display: flex;
-    gap: 20px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  color: #1e293b;
+
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+}
+
+/* Tiêu đề */
+.big_title {
+  color: #0f172a;
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0;
+}
+
+/* Tìm kiếm và bộ lọc */
+.top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+
+  :global(.ant-input-group-wrapper) {
+    width: 280px;
+    max-width: 100%;
   }
 
-  .bottom {
-    :global {
-      th {
-        text-align: center !important;
-        background: var(--color-brand) !important;
-        color: white !important;
-      }
-    }
-    .table_action {
-      display: flex;
-      justify-content: center;
-      gap: 24px;
-      svg {
-        cursor: pointer;
-      }
-    }
+  :global(.ant-select) {
+    min-width: 170px;
   }
+}
+
+/* Bảng hóa đơn */
+.bottom {
+  min-width: 0;
+  overflow-x: auto;
+
+  :global(.ant-table) {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  :global(.ant-table-thead > tr > th) {
+    background: #1e3a8a !important;
+    color: #ffffff !important;
+    text-align: left !important;
+    padding: 14px 12px !important;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  :global(.ant-table-thead > tr > th::before) {
+    background: rgba(255, 255, 255, 0.2) !important;
+  }
+
+  :global(.ant-table-tbody > tr > td) {
+    padding: 14px 12px !important;
+    color: #334155;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  :global(.ant-table-tbody > tr:hover > td) {
+    background: #eff6ff !important;
+  }
+}
+
+/* Nút sửa và xóa */
+.table_action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  svg {
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  svg:hover {
+    transform: scale(1.15);
+  }
+}
+
+/* Nhãn trạng thái */
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px 12px;
+  border-radius: 20px;
+
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.paid {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.shipped {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .content_popover {
@@ -36,31 +136,32 @@
   }
 }
 
-.big_title {
-  font-weight: 600;
-  font-size: 20px;
-}
+@media (max-width: 767px) {
+  .container {
+    padding: 14px;
+    gap: 16px;
+    border-radius: 12px;
+  }
 
-.status {
-  font-weight: bold;
-}
+  .big_title {
+    font-size: 22px;
+  }
 
-.pending {
-  color: blue;
-}
+  .top {
+    flex-direction: column;
+    align-items: stretch;
 
-.paid {
-  color: rgb(15, 213, 235);
-}
+    :global(.ant-input-group-wrapper),
+    :global(.ant-select) {
+      width: 100%;
+    }
+  }
 
-.shipped {
-  color: yellowgreen;
-}
-
-.completed {
-  color: green;
-}
-
-.cancelled {
-  color: red;
+  .bottom {
+    :global(.ant-table-thead > tr > th),
+    :global(.ant-table-tbody > tr > td) {
+      padding: 10px !important;
+      font-size: 13px;
+    }
+  }
 }

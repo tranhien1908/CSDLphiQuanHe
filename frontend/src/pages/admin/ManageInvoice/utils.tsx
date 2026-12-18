@@ -1,15 +1,8 @@
 export const columns: any = [
   {
-    title: "ID",
-    dataIndex: "id",
-    key: "id",
-    width: "100px",
-  },
-  {
     title: "Tên khách hàng",
     dataIndex: "name",
     key: "name",
-    width: "200px",
   },
   {
     title: "Địa chỉ",
@@ -20,13 +13,12 @@ export const columns: any = [
     title: "Số điện thoại",
     dataIndex: "phoneNumber",
     key: "phoneNumber",
-    width: "100px",
   },
   {
     title: "Ngày cập nhật",
     dataIndex: "updateAt",
     key: "updateAt",
-    with: "50px",
+    width: 120,
   },
   {
     title: "Trạng thái",
@@ -44,7 +36,6 @@ export const columns: any = [
     key: "action",
   },
 ];
-
 export const STATUS_INVOICE = {
   pending: "Chờ xử lý",
   paid: "Đã thanh toán",

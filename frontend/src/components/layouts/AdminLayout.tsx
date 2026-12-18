@@ -1,14 +1,22 @@
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ConfigProvider, Menu } from "antd";
-import styles from "./AdminLayout.module.scss";
-import { MdLaptopChromebook, MdSupervisorAccount } from "react-icons/md";
+import { MdLaptopChromebook } from "react-icons/md";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
+import { FaLaptop } from "react-icons/fa";
+import styles from "./AdminLayout.module.scss";
 import AdminHeader from "../features/AdminHeader/AdminHeader";
-import { colorBrand } from "../../core/config/constant";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
-  const items: any = [
+  const location = useLocation();
+
+  const selectedKey = location.pathname.startsWith("/admin/laptop")
+    ? "laptop"
+    : location.pathname.startsWith("/admin/invoice")
+    ? "invoice"
+    : "";
+
+  const items = [
     {
       key: "invoice",
       icon: <LiaFileInvoiceDollarSolid />,
@@ -21,48 +29,55 @@ const AdminLayout = () => {
       label: "Quản lý laptop",
       onClick: () => navigate("/admin/laptop"),
     },
-    {
-      key: "account",
-      icon: <MdSupervisorAccount />,
-      label: "Quản lý tài khoản",
-    },
   ];
 
   return (
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: colorBrand, // Màu primary của ứng dụng
+          colorPrimary: "#2563eb",
+          borderRadius: 10,
         },
       }}
     >
       <div className={styles.layout}>
-        <div className={styles.sider_bar}>
-          <div className={styles.brand}>LoWindyAn</div>
-          <div>
-            <ConfigProvider
-              theme={{
-                components: {
-                  Menu: {
-                    colorItemBgSelected: "var(--color-brand)",
-                    colorPrimary: "white",
-                    colorBgContainer: "white",
-                  },
-                },
-              }}
-            >
-              <Menu
-                defaultSelectedKeys={["1"]}
-                defaultOpenKeys={["sub1"]}
-                mode={"vertical"}
-                items={items}
-              />
-            </ConfigProvider>
+        <aside className={styles.sider_bar}>
+          <div className={styles.brand}>
+            <span className={styles.brandIcon}>
+              <FaLaptop />
+            </span>
+
+            <div className={styles.brandText}>
+              <strong>NEXA</strong>
+              <span>ADMIN</span>
+            </div>
           </div>
-        </div>
+
+          <div className={styles.menuLabel}>
+            QUẢN TRỊ HỆ THỐNG
+          </div>
+
+          <Menu
+            mode="inline"
+            theme="dark"
+            selectedKeys={selectedKey ? [selectedKey] : []}
+            items={items}
+            className={styles.menu}
+          />
+
+          <button
+            type="button"
+            className={styles.websiteButton}
+            onClick={() => navigate("/")}
+          >
+            ← Về website
+          </button>
+        </aside>
+
         <div className={styles.content_right}>
           <AdminHeader />
-          <main>
+
+          <main className={styles.main}>
             <Outlet />
           </main>
         </div>

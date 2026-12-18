@@ -1,138 +1,212 @@
-import { Button, Input } from "antd";
-import { useStoreContext } from "../../../context/MyContext";
-import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import Search from "antd/es/input/Search";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useStoreContext } from "../../../context/MyContext";
 
 const Header = () => {
-  const { user, setUser, isChange, setIsChange } = useStoreContext();
-  const [cart, setCart] = useState([]);
+  const { user, setUser, isChange } = useStoreContext();
+  const [cart, setCart] = useState<any[]>([]);
+  const [keyword, setKeyword] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const loadCart = () => {
-      const cartLocal = localStorage.getItem(`CART_${user?.id}`) || "";
-      setCart(cartLocal ? JSON.parse(cartLocal) : []);
-    };
+    if (!user?.id) {
+      setCart([]);
+      return;
+    }
 
-    loadCart();
-  }, [isChange, user]);
+    try {
+      const stored = localStorage.getItem(`CART_${user.id}`);
+      const parsed = stored ? JSON.parse(stored) : [];
+      setCart(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      setCart([]);
+    }
+  }, [user, isChange]);
+
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const params = new URLSearchParams();
+
+    if (keyword.trim()) {
+      params.set("name", keyword.trim());
+    }
+
+    navigate(`/shop${params.toString() ? `?${params}` : ""}`);
+    setMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("TOKEN");
+    setUser(null);
+    setCart([]);
+    setMenuOpen(false);
+    navigate("/login");
+  };
 
   return (
-    <div className="container-fluid fixed-top shop-header">
-      {/* Navbar */}
-      <div className="container px-0">
-        <nav className="navbar navbar-light bg-white navbar-expand-xl">
-          <a href="/" className="navbar-brand">
-            <h1 className="text-primary display-6">NEXA LAPTOP</h1>
-          </a>
-          <button
-            className="navbar-toggler py-2 px-3"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#navbarCollapse"
-          >
-            <span className="fa fa-bars text-primary"></span>
-          </button>
-          <div
-            className="collapse navbar-collapse bg-white"
-            id="navbarCollapse"
-          >
-            <div className="navbar-nav mx-auto">
-              <a href="/" className="nav-item nav-link active">
-                Trang chủ
-              </a>
-              <a href="/shop" className="nav-item nav-link">
-                Cửa hàng
-              </a>
+    <header className="nexa-header">
+      <div className="nexa-header-inner">
 
-              <a href="#" className="nav-item nav-link">
-                Liên hệ
-              </a>
-            </div>
-            <div className="d-flex m-3 me-0">
-              <div className="mt-1 mx-5">
-                <Search
-                  onSearch={(value) =>
-                    navigate(`/shop?name=${encodeURIComponent(value)}`)
-                  }
-                  placeholder="Tìm kiếm"
-                  size="large"
-                />
-              </div>
-              {!user ? (
-                <>
-                  <Button
-                    size="large"
-                    shape="round"
-                    onClick={() => navigate("/signup")}
-                  >
-                    Đăng ký
-                  </Button>
-                  <Button
-                    style={{ marginLeft: 8 }}
-                    shape="round"
-                    type="primary"
-                    size="large"
-                    onClick={() => navigate("/login")}
-                  >
-                    Đăng nhập
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <a href="/cart" className="position-relative me-4 my-auto">
-                    <i className="fa fa-shopping-bag fa-2x"></i>
-                    <span
-                      className="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1"
-                      style={{
-                        top: "-5px",
-                        left: "15px",
-                        height: "20px",
-                        minWidth: "20px",
-                      }}
-                    >
-                      {cart?.length}
+        {/* Logo */}
+        <Link
+          to="/"
+          className="nexa-brand"
+          onClick={() => setMenuOpen(false)}
+        >
+          <span className="nexa-brand-icon">
+            <i className="fa fa-laptop"></i>
+          </span>
+
+          <span className="nexa-brand-text">
+            NEXA <strong>LAPTOP</strong>
+          </span>
+        </Link>
+
+        {/* Nút mở menu trên điện thoại */}
+        <button
+          type="button"
+          className="nexa-menu-toggle"
+          aria-label="Mở hoặc đóng menu"
+          aria-expanded={menuOpen}
+          aria-controls="nexa-header-content"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <i className={menuOpen ? "fa fa-times" : "fa fa-bars"}></i>
+        </button>
+
+        <div
+          id="nexa-header-content"
+          className={`nexa-header-content ${menuOpen ? "is-open" : ""}`}
+        >
+          {/* Menu điều hướng */}
+          <nav className="nexa-navigation">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `nexa-nav-link ${isActive ? "is-active" : ""}`
+              }
+              onClick={() => setMenuOpen(false)}
+            >
+              Trang chủ
+            </NavLink>
+
+            <NavLink
+              to="/shop"
+              className={({ isActive }) =>
+                `nexa-nav-link ${isActive ? "is-active" : ""}`
+              }
+              onClick={() => setMenuOpen(false)}
+            >
+              Cửa hàng
+            </NavLink>
+          </nav>
+
+          {/* Tìm kiếm */}
+          <form
+            className="nexa-search"
+            onSubmit={handleSearch}
+            role="search"
+          >
+            <i className="fa fa-search nexa-search-icon"></i>
+
+            <input
+              type="search"
+              placeholder="Tìm kiếm laptop..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              aria-label="Tìm kiếm laptop"
+            />
+
+            <button type="submit" className="nexa-search-button">
+              Tìm
+            </button>
+          </form>
+
+          {/* Tài khoản */}
+          <div className="nexa-account-area">
+
+            {user?.role === "admin" && (
+              <Link
+                to="/admin/invoice"
+                className="nexa-admin-button"
+                onClick={() => setMenuOpen(false)}
+              >
+                <i className="fa fa-user-shield"></i>
+                Quản trị
+              </Link>
+            )}  
+
+            {!user ? (
+              <>
+                <Link to="/signup" className="nexa-signup">
+                  Đăng ký
+                </Link>
+
+                <Link to="/login" className="nexa-login">
+                  Đăng nhập
+                </Link>
+              </>
+            ) : (
+              <>
+                {/* Giỏ hàng */}
+                <Link
+                  to="/cart"
+                  className="nexa-cart"
+                  aria-label={`Giỏ hàng, ${cart.length} sản phẩm`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <i className="fa fa-shopping-bag"></i>
+                  <span className="nexa-cart-count">
+                    {cart.length}
+                  </span>
+                </Link>
+
+                {/* Menu tài khoản */}
+                <details className="nexa-user-menu">
+                  <summary className="nexa-user-trigger">
+                    <span className="nexa-avatar">
+                      <i className="fa fa-user"></i>
                     </span>
-                  </a>
 
-                  <div className="nav-item dropdown d-flex">
-                    <div
-                      className="d-flex"
-                      style={{
-                        alignItems: "center",
-                        gap: "8px",
-                      }}
+                    <span className="nexa-user-name">
+                      {user.name}
+                    </span>
+
+                    <i className="fa fa-chevron-down nexa-chevron"></i>
+                  </summary>
+
+                  <div className="nexa-user-dropdown">
+                    <div className="nexa-user-info">
+                      <strong>{user.name}</strong>
+                      <span>{user.email}</span>
+                    </div>
+
+                    <Link
+                      to="/cart"
+                      onClick={() => setMenuOpen(false)}
                     >
-                      <p style={{ height: 24, marginBottom: 0 }}>
-                        {user?.name}
-                      </p>
-                      <a href="#" className="my-auto">
-                        <i className="fas fa-user fa-2x"></i>
-                      </a>
-                    </div>
-                    <div className="dropdown-menu m-0 bg-secondary rounded-0">
-                      <a href="#" className="dropdown-item">
-                        Cài đặt
-                      </a>
-                      <a
-                        href="/login"
-                        onClick={() => {
-                          setUser(null), localStorage.removeItem("TOKEN");
-                        }}
-                        className="dropdown-item"
-                      >
-                        Đăng xuất
-                      </a>
-                    </div>
+                      <i className="fa fa-shopping-bag"></i>
+                      Giỏ hàng
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                    >
+                      <i className="fa fa-sign-out-alt"></i>
+                      Đăng xuất
+                    </button>
                   </div>
-                </>
-              )}
-            </div>
+                </details>
+              </>
+            )}
           </div>
-        </nav>
+        </div>
       </div>
-    </div>
+    </header>
   );
 };
 

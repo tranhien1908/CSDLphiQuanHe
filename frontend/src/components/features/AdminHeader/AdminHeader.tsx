@@ -1,57 +1,72 @@
-import { Breadcrumb, Dropdown } from "antd";
+import { Dropdown } from "antd";
 import { FaUserCircle } from "react-icons/fa";
-import { IoHomeOutline } from "react-icons/io5";
+import { IoHomeOutline, IoChevronDown } from "react-icons/io5";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useStoreContext } from "../../../context/MyContext";
 import styles from "./AdminHeader.module.scss";
-import { useLocation, useSearchParams } from "react-router-dom";
 
 const AdminHeader = () => {
   const { user, setUser } = useStoreContext();
   const location = useLocation();
-  const pathName = location.pathname.split("/").pop();
+  const navigate = useNavigate();
 
-  const LIST = {
-    invoice: "Quản lý hóa đơn",
-    laptop: "Quản lý laptop",
-  };
+  const pageTitle = location.pathname.startsWith("/admin/invoice")
+    ? "Quản lý hóa đơn"
+    : location.pathname.startsWith("/admin/laptop")
+    ? "Quản lý laptop"
+    : "Trang quản trị";
 
   const handleSignOut = () => {
     localStorage.removeItem("TOKEN");
     setUser(null);
+    navigate("/login");
   };
 
-  const items: any = [
+  const items = [
     {
-      key: "1",
+      key: "website",
+      label: "Về website",
+      onClick: () => navigate("/"),
+    },
+    {
+      key: "logout",
       label: "Đăng xuất",
+      danger: true,
       onClick: handleSignOut,
     },
   ];
 
   return (
-    <div className={styles.header}>
-      <Breadcrumb
-        items={[
-          {
-            title: (
-              <p>
-                <IoHomeOutline size={20} />
-              </p>
-            ),
-          },
-          {
-            title: <p>{LIST[pathName as "laptop" | "invoice"]}</p>,
-          },
-        ]}
-      />
-      <div className={styles.header_middle}>LAPTOP</div>
-      <div className={styles.header_right}>
-        <p>{user?.name}</p>
-        <Dropdown menu={{ items }}>
-          <FaUserCircle size={24} />
-        </Dropdown>
+    <header className={styles.header}>
+      <div className={styles.breadcrumb}>
+        <Link to="/" className={styles.homeLink}>
+          <IoHomeOutline size={20} />
+          <span>Trang chủ</span>
+        </Link>
+
+        <span className={styles.separator}>/</span>
+
+        <strong>{pageTitle}</strong>
       </div>
-    </div>
+
+      <Dropdown menu={{ items }} trigger={["click"]}>
+        <button
+          type="button"
+          className={styles.account}
+        >
+          <span className={styles.avatar}>
+            <FaUserCircle size={25} />
+          </span>
+
+          <span className={styles.accountInfo}>
+            <strong>{user?.name || "Admin"}</strong>
+            <small>Quản trị viên</small>
+          </span>
+
+          <IoChevronDown className={styles.arrow} />
+        </button>
+      </Dropdown>
+    </header>
   );
 };
 

@@ -1,241 +1,450 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { laptopService } from "../../../core/services/laptop.service";
 import { useStoreContext } from "../../../context/MyContext";
-import { useEffect, useState } from "react";
-import { message } from "antd";
+import { useState } from "react";
+import { message, Spin, Result } from "antd";
+import "./ProductDetail.css";
+
+type CartItem = {
+  id: string;
+  quantity: number;
+};
 
 const ProductDetail = () => {
   const { slug } = useParams();
-  const { data } = useQuery({
+  const navigate = useNavigate();
+
+  const { options, setIsChange, isChange, user } =
+    useStoreContext();
+
+  const [quantity, setQuantity] = useState(1);
+
+  const {
+    data,
+    isLoading,
+    isError
+  } = useQuery({
     queryKey: ["laptop-detail", slug],
     queryFn: () => laptopService.getOneLaptop(slug),
+    enabled: Boolean(slug)
   });
-  const navigate = useNavigate();
-  const { options, setIsChange, isChange, user } = useStoreContext();
-  const [localData, setLocalData] = useState<any>([]);
 
   const laptop = data?.laptop;
 
-  const getNamebyKeyOptions = (key: string, label: string) => {
-    const data = options?.[label].find((item: any) => item.key === key);
-    return data?.name;
+  // Chuyển mã thông số thành tên hiển thị
+  const getOptionName = (
+    value: string | undefined,
+    category: string
+  ) => {
+    if (!value) return "Chưa cập nhật";
+
+    const list = options?.[category];
+
+    if (!Array.isArray(list)) return value;
+
+    return (
+      list.find((option: any) => option.key === value)?.name ||
+      value
+    );
   };
 
-  useEffect(() => {
-    const loadCart = () => {
-      const storedCart = localStorage.getItem(`CART_${user?.id}`);
-      setLocalData(storedCart ? JSON.parse(storedCart) : []);
-    };
+  // Định dạng giá tiền Việt Nam
+  const formatPrice = (price: number) => {
+    return Number(price).toLocaleString("vi-VN") + " ₫";
+  };
 
-    loadCart();
-  }, [user, isChange]);
+  // Số lượng tồn kho
+  const stock =
+    laptop?.quantity == null
+      ? null
+      : Math.max(0, Number(laptop.quantity));
 
+  const outOfStock = stock !== null && stock <= 0;
+
+  // Thêm vào giỏ hàng
   const addCart = () => {
     if (!user) {
+      message.info("Vui lòng đăng nhập để mua hàng");
       navigate("/login");
       return;
     }
-    const oldItem = localData.find((i: any) => i?.id == laptop?._id);
-    const otherItem = localData.filter((i: any) => i?.id != laptop?._id);
-    if (oldItem) {
-      localStorage.setItem(
-        `CART_${user?.id}`,
-        JSON.stringify([
-          ...otherItem,
-          { id: oldItem?.id, quantity: Number(oldItem?.quantity + 1) },
-        ])
-      );
-    } else {
-      localStorage.setItem(
-        `CART_${user?.id}`,
-        JSON.stringify([...localData, { id: laptop?._id, quantity: 1 }])
-      );
+
+    if (!laptop?._id) return;
+
+    if (outOfStock) {
+      message.warning("Sản phẩm đã hết hàng");
+      return;
     }
-    message.success("Đã thêm sản phẩm vào giỏ hàng");
-    setIsChange(!isChange);
+
+    try {
+      const cartKey = `CART_${user.id}`;
+      const stored = localStorage.getItem(cartKey);
+      const parsed = stored ? JSON.parse(stored) : [];
+
+      const cart: CartItem[] = Array.isArray(parsed)
+        ? parsed
+        : [];
+
+      const existing = cart.find(
+        (item) => item.id === laptop._id
+      );
+
+      const currentQuantity = Number(
+        existing?.quantity || 0
+      );
+
+      // Kiểm tra số lượng trong giỏ hàng
+      if (
+        stock !== null &&
+        currentQuantity + quantity > stock
+      ) {
+        message.warning(
+          "Số lượng trong giỏ hàng vượt tồn kho"
+        );
+        return;
+      }
+
+      const nextCart = existing
+        ? cart.map((item) =>
+            item.id === laptop._id
+              ? {
+                  ...item,
+                  quantity:
+                    Number(item.quantity) + quantity
+                }
+              : item
+          )
+        : [
+            ...cart,
+            {
+              id: laptop._id,
+              quantity
+            }
+          ];
+
+      localStorage.setItem(
+        cartKey,
+        JSON.stringify(nextCart)
+      );
+
+      setIsChange(!isChange);
+
+      message.success(
+        `Đã thêm ${quantity} sản phẩm vào giỏ hàng`
+      );
+    } catch {
+      message.error("Không thể cập nhật giỏ hàng");
+    }
   };
 
+  // Đang tải sản phẩm
+  if (isLoading) {
+    return (
+      <div className="detail-loading">
+        <Spin size="large" />
+        <p>Đang tải sản phẩm...</p>
+      </div>
+    );
+  }
+
+  // Không tìm thấy sản phẩm
+  if (isError || !laptop) {
+    return (
+      <Result
+        status="404"
+        title="Không tìm thấy sản phẩm"
+        subTitle="Sản phẩm có thể đã bị xóa hoặc không tồn tại."
+        extra={
+          <button
+            className="detail-back-button"
+            onClick={() => navigate("/shop")}
+          >
+            Quay lại cửa hàng
+          </button>
+        }
+      />
+    );
+  }
+
+  const specs = [
+    {
+      label: "Thương hiệu",
+      value: getOptionName(laptop.brand, "brands")
+    },
+    {
+      label: "Bộ vi xử lý",
+      value: getOptionName(
+        laptop.specs?.processor,
+        "processors"
+      )
+    },
+    {
+      label: "RAM",
+      value: getOptionName(laptop.specs?.ram, "ram")
+    },
+    {
+      label: "Lưu trữ",
+      value: getOptionName(
+        laptop.specs?.storage,
+        "storage"
+      )
+    },
+    {
+      label: "Màn hình",
+      value: getOptionName(
+        laptop.specs?.screen,
+        "screenSizes"
+      )
+    },
+    {
+      label: "Thời lượng pin",
+      value: getOptionName(
+        laptop.specs?.battery,
+        "battery"
+      )
+    },
+    {
+      label: "Trọng lượng",
+      value: laptop.specs?.weight || "Chưa cập nhật"
+    }
+  ];
+
   return (
-    <div>
-      <div className="container-fluid page-header">
-        <ol className="breadcrumb justify-content-center mb-0">
-          <li className="breadcrumb-item">
-            <a href="/">Trang chủ</a>
-          </li>
-          <li className="breadcrumb-item">
-            <a href="#">Chi tiết sản phẩm</a>
-          </li>
-          <li className="breadcrumb-item active text-white">{laptop?.name}</li>
-        </ol>
-      </div>
-      <div className="container-fluid mt-5">
-        <div className="container">
-          <div className="row g-4 mb-5">
-            <div className="col-lg-8 col-xl-9" style={{ marginLeft: "10%" }}>
-              <div className="row g-4">
-                <div className="col-lg-6">
-                  <div className="border rounded">
-                    <a href="#">
-                      <img
-                        src="../img/image.jpg"
-                        className="img-fluid rounded"
-                        alt="Image"
-                      />
-                    </a>
-                  </div>
-                </div>
-                <div className="col-lg-6">
-                  <h4 className="fw-bold mb-3">{laptop?.name}</h4>
-                  <p className="mb-3">
-                    Hãng: {getNamebyKeyOptions(laptop?.brand, "brands")}
-                  </p>
-                  <h5 className="fw-bold mb-3">
-                    {Number(laptop?.price).toLocaleString()} VND
-                  </h5>
-                  <div className="d-flex mb-4">
-                    <i className="fa fa-star text-secondary"></i>
-                    <i className="fa fa-star text-secondary"></i>
-                    <i className="fa fa-star text-secondary"></i>
-                    <i className="fa fa-star text-secondary"></i>
-                    <i className="fa fa-star"></i>
-                  </div>
-                  <a
-                    onClick={addCart}
-                    className="btn border border-secondary rounded-pill px-4 py-2 mb-4 text-primary"
-                  >
-                    <i className="fa fa-shopping-bag me-2 text-primary"></i>{" "}
-                    Thêm vào giỏ hàng
-                  </a>
-                </div>
-                <div className="col-lg-12">
-                  <nav>
-                    <div className="nav nav-tabs mb-3">
-                      <button
-                        className="nav-link active border-white border-bottom-0"
-                        type="button"
-                        role="tab"
-                        id="nav-about-tab"
-                        data-bs-toggle="tab"
-                        data-bs-target="#nav-about"
-                        aria-controls="nav-about"
-                        aria-selected="true"
-                      >
-                        Mô tả
-                      </button>
-                    </div>
-                  </nav>
-                  <div className="tab-content mb-5">
-                    <div
-                      className="tab-pane active"
-                      id="nav-about"
-                      role="tabpanel"
-                      aria-labelledby="nav-about-tab"
-                    >
-                      <p>{laptop?.description}</p>
-                      <div className="px-2">
-                        <div className="row g-4">
-                          <div className="col-6">
-                            <div className="row bg-light align-items-center text-center justify-content-center py-2">
-                              <div className="col-6">
-                                <p className="mb-0">Trọng lượng</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="mb-0">
-                                  {laptop?.specs?.weight} kg{" "}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="row text-center align-items-center justify-content-center py-2">
-                              <div className="col-6">
-                                <p className="mb-0">Pin</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="mb-0">
-                                  {getNamebyKeyOptions(
-                                    laptop?.specs?.battery,
-                                    "battery"
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="row bg-light text-center align-items-center justify-content-center py-2">
-                              <div className="col-6">
-                                <p className="mb-0">Bộ vi xử lý</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="mb-0">
-                                  {" "}
-                                  {getNamebyKeyOptions(
-                                    laptop?.specs?.processor,
-                                    "processors"
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="row text-center align-items-center justify-content-center py-2">
-                              <div className="col-6">
-                                <p className="mb-0">Ram</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="mb-0">
-                                  {getNamebyKeyOptions(
-                                    laptop?.specs?.ram,
-                                    "ram"
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="row bg-light text-center align-items-center justify-content-center py-2">
-                              <div className="col-6">
-                                <p className="mb-0">Kích thước</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="mb-0">
-                                  {" "}
-                                  {getNamebyKeyOptions(
-                                    laptop?.specs?.screen,
-                                    "screenSizes"
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                            <div className="row text-center align-items-center justify-content-center py-2">
-                              <div className="col-6">
-                                <p className="mb-0">Lưu trữ</p>
-                              </div>
-                              <div className="col-6">
-                                <p className="mb-0">
-                                  {getNamebyKeyOptions(
-                                    laptop?.specs?.storage,
-                                    "storage"
-                                  )}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      className="tab-pane"
-                      id="nav-mission"
-                      role="tabpanel"
-                      aria-labelledby="nav-mission-tab"
-                    >
-                      {/* Reviews content */}
-                    </div>
-                    <div className="tab-pane" id="nav-vision" role="tabpanel">
-                      {/* Vision content */}
-                    </div>
-                  </div>
-                </div>
+    <main className="product-detail-page">
+
+      <div className="container">
+
+        {/* Đường dẫn điều hướng */}
+        <nav
+          className="detail-breadcrumb"
+          aria-label="Đường dẫn"
+        >
+          <Link to="/">Trang chủ</Link>
+          <span>/</span>
+          <Link to="/shop">Cửa hàng</Link>
+          <span>/</span>
+          <strong>{laptop.name}</strong>
+        </nav>
+
+        {/* Thông tin chính */}
+        <section className="detail-main">
+
+          {/* Hình ảnh */}
+          <div className="detail-image-panel">
+
+            <span className="detail-brand">
+              {getOptionName(
+                laptop.brand,
+                "brands"
+              )}
+            </span>
+
+            {laptop.image ? (
+              <img
+                src={laptop.image}
+                alt={laptop.name}
+                className="detail-image"
+              />
+            ) : (
+              <div className="detail-image-placeholder">
+                <i className="fa fa-laptop"></i>
               </div>
-            </div>
+            )}
+
           </div>
-        </div>
+
+          {/* Thông tin mua hàng */}
+          <div className="detail-info-panel">
+
+            <div className="detail-label">
+              NEXA LAPTOP
+            </div>
+
+            <h1 className="detail-title">
+              {laptop.name}
+            </h1>
+
+            <div className="detail-price">
+              {formatPrice(laptop.price)}
+            </div>
+
+            <div
+              className={`detail-stock ${
+                outOfStock
+                  ? "detail-stock-out"
+                  : stock === null
+                  ? "detail-stock-unknown"
+                  : "detail-stock-in"
+              }`}
+            >
+              <span className="detail-stock-dot"></span>
+
+              {stock === null
+                ? "Chưa cập nhật tồn kho"
+                : outOfStock
+                ? "Hết hàng"
+                : `Còn hàng · ${stock} sản phẩm`}
+            </div>
+
+            <p className="detail-description">
+              {laptop.description ||
+                "Thông tin mô tả đang được cập nhật."}
+            </p>
+
+            {/* Thông số nổi bật */}
+            <div className="detail-highlights">
+
+              <div className="detail-highlight">
+                <span>CPU</span>
+                <strong>
+                  {getOptionName(
+                    laptop.specs?.processor,
+                    "processors"
+                  )}
+                </strong>
+              </div>
+
+              <div className="detail-highlight">
+                <span>RAM</span>
+                <strong>
+                  {getOptionName(
+                    laptop.specs?.ram,
+                    "ram"
+                  )}
+                </strong>
+              </div>
+
+              <div className="detail-highlight">
+                <span>Lưu trữ</span>
+                <strong>
+                  {getOptionName(
+                    laptop.specs?.storage,
+                    "storage"
+                  )}
+                </strong>
+              </div>
+
+              <div className="detail-highlight">
+                <span>Màn hình</span>
+                <strong>
+                  {getOptionName(
+                    laptop.specs?.screen,
+                    "screenSizes"
+                  )}
+                </strong>
+              </div>
+
+            </div>
+
+            {/* Chọn số lượng */}
+            <div className="detail-quantity">
+
+              <label>Số lượng</label>
+
+              <div className="quantity-control">
+
+                <button
+                  type="button"
+                  aria-label="Giảm số lượng"
+                  disabled={quantity <= 1}
+                  onClick={() =>
+                    setQuantity((q) => Math.max(1, q - 1))
+                  }
+                >
+                  −
+                </button>
+
+                <span>{quantity}</span>
+
+                <button
+                  type="button"
+                  aria-label="Tăng số lượng"
+                  disabled={
+                    stock !== null && quantity >= stock
+                  }
+                  onClick={() =>
+                    setQuantity((q) =>
+                      stock === null
+                        ? q + 1
+                        : Math.min(stock, q + 1)
+                    )
+                  }
+                >
+                  +
+                </button>
+
+              </div>
+
+            </div>
+
+            {/* Nút mua hàng */}
+            <button
+              type="button"
+              className="detail-add-cart"
+              onClick={addCart}
+              disabled={outOfStock}
+            >
+              <i className="fa fa-shopping-cart"></i>
+
+              {outOfStock
+                ? "Sản phẩm hết hàng"
+                : "Thêm vào giỏ hàng"}
+            </button>
+
+            <button
+              type="button"
+              className="detail-back-button"
+              onClick={() => navigate("/shop")}
+            >
+              <i className="fa fa-arrow-left"></i>
+              Tiếp tục mua sắm
+            </button>
+
+          </div>
+
+        </section>
+
+        {/* Bảng thông số kỹ thuật */}
+        <section className="detail-spec-section">
+
+          <div className="detail-section-label">
+            THÔNG TIN SẢN PHẨM
+          </div>
+
+          <h2>Thông số kỹ thuật</h2>
+
+          <div className="detail-spec-table">
+
+            {specs.map((spec) => (
+              <div
+                className="detail-spec-row"
+                key={spec.label}
+              >
+                <span>{spec.label}</span>
+                <strong>{spec.value}</strong>
+              </div>
+            ))}
+
+          </div>
+
+        </section>
+
+        {/* Mô tả sản phẩm */}
+        <section className="detail-description-section">
+
+          <h2>Mô tả sản phẩm</h2>
+
+          <p>
+            {laptop.description ||
+              "Chưa có mô tả cho sản phẩm này."}
+          </p>
+
+        </section>
+
       </div>
-    </div>
+
+    </main>
   );
 };
 

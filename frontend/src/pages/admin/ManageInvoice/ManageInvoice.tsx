@@ -139,7 +139,7 @@ const ManageInvoice = () => {
           <Search
             allowClear
             onSearch={(value) => setPhoneNumber(value)}
-            placeholder="Tìm kiếm"
+            placeholder="Tìm so điện thoại "
           />
         </div>
         <Select
@@ -159,7 +159,13 @@ const ManageInvoice = () => {
         <Table
           columns={columns}
           dataSource={datas}
-          pagination={{ pageSize: 7 }}
+          rowKey="id"
+          scroll={{ x: 1150 }}
+          pagination={{
+            pageSize: 7,
+            showSizeChanger: true,
+            showTotal: (total) => `Tổng ${total} đơn hàng`
+          }}
         />
       </div>
     </div>
