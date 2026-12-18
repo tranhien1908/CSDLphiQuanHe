@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { Modal, Form, Button, Table, Select, Image, Input } from "antd";
+import { Modal, Form, Button, Table, Image, Input } from "antd";
 import styles from "./FormBuy.module.scss";
-import { STATUS_INVOICE } from "../../../pages/admin/ManageInvoice/utils";
 import { useStoreContext } from "../../../context/MyContext";
 
 const FormBuy = ({
@@ -10,7 +9,6 @@ const FormBuy = ({
   onSubmit,
   title = "THÊM ĐƠN MUA HÀNG MỚI",
   item,
-  localData,
   filteredProducts,
 }: any) => {
   const [form] = Form.useForm();

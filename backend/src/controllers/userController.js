@@ -1,6 +1,19 @@
 const User = require("../models/User");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+
+const isUserBlocked = (user) =>
+  user.isBlocked === true || user.status === "blocked";
+
+const userResponse = (user) => ({
+  id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  isBlocked: isUserBlocked(user),
+  isDeleted: user.isDeleted === true,
+});
 
 exports.signupUser = async (req, res) => {
   try {
@@ -37,11 +50,7 @@ exports.signupUser = async (req, res) => {
     res.status(201).json({
       message: "Đăng ký tài khoản thành công.",
       user: {
-        id: newUser._id,
-        name: newUser.name,
-        email: newUser.email,
-        role: newUser.role,
-        status: newUser.status,
+        ...userResponse(newUser),
       },
     });
   } catch (error) {
@@ -65,8 +74,6 @@ exports.loginUser = async (req, res) => {
         .status(401)
         .json({ error: "Email hoặc mật khẩu không hợp lệ." }); // Không tìm thấy user
     }
-    console.log(user);
-
     // So sánh mật khẩu
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch || (isAdmin && user?.role != "admin")) {
@@ -76,8 +83,12 @@ exports.loginUser = async (req, res) => {
     }
 
     // Kiểm tra trạng thái tài khoản
-    if (user.status === "blocked") {
+    if (isUserBlocked(user)) {
       return res.status(403).json({ error: "Tài khoản của bạn đã bị chặn." });
+    }
+
+    if (user.isDeleted === true) {
+      return res.status(403).json({ error: "Tài khoản đã bị xóa." });
     }
 
     // Tạo token
@@ -92,11 +103,7 @@ exports.loginUser = async (req, res) => {
       message: "Đăng nhập thành công.",
       token, // Token để sử dụng xác thực trong các API khác
       user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        status: user.status,
+        ...userResponse(user),
       },
     });
   } catch (error) {
@@ -152,9 +159,15 @@ exports.getAllUsers = async (req, res) => {
     }
 
     // Tìm người dùng với bộ lọc
-    const users = await User.find(filter);
+    const users = await User.find(filter).select("-password");
 
-    res.status(200).json(users);
+    res.status(200).json(
+      users.map((user) => ({
+        ...user.toObject(),
+        isBlocked: isUserBlocked(user),
+        isDeleted: user.isDeleted === true,
+      }))
+    );
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -162,7 +175,14 @@ exports.getAllUsers = async (req, res) => {
 
 exports.getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: "Mã người dùng không hợp lệ." });
+    }
+    const requester = await User.findById(req.user.id);
+    if (!requester || (requester.role !== "admin" && requester._id.toString() !== req.params.id)) {
+      return res.status(403).json({ error: "Bạn không có quyền xem tài khoản này." });
+    }
+    const user = await User.findById(req.params.id).select("-password");
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -174,13 +194,32 @@ exports.getUserById = async (req, res) => {
 
 exports.updateUser = async (req, res) => {
   try {
-    const data = req.body;
-
-    console.log(req.body);
-
-    const user = await User.findByIdAndUpdate(req.params.id, data, {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: "Mã người dùng không hợp lệ." });
+    }
+    const requester = await User.findById(req.user.id);
+    const isAdmin = requester?.role === "admin";
+    if (!requester || (!isAdmin && requester._id.toString() !== req.params.id)) {
+      return res.status(403).json({ error: "Bạn không có quyền cập nhật tài khoản này." });
+    }
+    const allowedFields = isAdmin
+      ? ["name", "email", "role", "isBlocked", "isDeleted", "status"]
+      : ["name", "email"];
+    const data = Object.fromEntries(
+      Object.entries(req.body || {}).filter(([key]) => allowedFields.includes(key))
+    );
+    if (data.isBlocked !== undefined) {
+      data.status = data.isBlocked ? "blocked" : "active";
+    } else if (data.status !== undefined) {
+      data.isBlocked = data.status === "blocked";
+    }
+    if (!Object.keys(data).length) {
+      return res.status(400).json({ error: "Không có thông tin hợp lệ để cập nhật." });
+    }
+    const user = await User.findByIdAndUpdate(req.params.id, { $set: data }, {
       new: true,
-    });
+      runValidators: true,
+    }).select("-password");
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });

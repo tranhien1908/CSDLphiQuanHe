@@ -2,7 +2,6 @@ import {
   Form,
   Input,
   Button,
-  Checkbox,
   ConfigProvider,
   Alert,
   message,
@@ -41,10 +40,6 @@ const SignUp = () => {
     mutate({ ...rest });
   };
 
-  const onFinishFailed = (errorInfo: any) => {
-    // console.log("Failed:", errorInfo);
-  };
-
   return (
     <ConfigProvider
       theme={{
@@ -60,7 +55,6 @@ const SignUp = () => {
             name="login"
             initialValues={{ remember: true }}
             onFinish={onFinish}
-            onFinishFailed={onFinishFailed}
             layout="vertical"
           >
             <Form.Item

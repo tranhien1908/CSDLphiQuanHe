@@ -7,14 +7,15 @@
     "email": "admin@gmail.com",
     "password": "$2b$10$gbqaCl.y2Rx9QumTiV0I2.iV59kYgzLlKodfegJzWwfhlQDKHq3B.",
     "role": "admin",
-    "status": "active",
     "createdAt": {
       "$date": "2024-11-18T16:33:16.338Z"
     },
     "updatedAt": {
       "$date": "2024-11-18T18:57:06.612Z"
     },
-    "__v": 0
+    "__v": 0,
+    "isBlocked": false,
+    "isDeleted": false
   },
   {
     "_id": {
@@ -24,15 +25,15 @@
     "email": "sang1@gmail.com",
     "password": "$2b$10$zCO9Eezp3TmZMyEQ46Rx2eGzmg77zBPj9O8281ffgffKjzgijyHDS",
     "role": "user",
-    "isBlocked": false,
-    "isDeleted": false,
     "createdAt": {
       "$date": "2024-12-15T14:25:48.509Z"
     },
     "updatedAt": {
       "$date": "2024-12-15T14:25:48.509Z"
     },
-    "__v": 0
+    "__v": 0,
+    "isBlocked": false,
+    "isDeleted": false
   },
   {
     "_id": {
@@ -42,15 +43,15 @@
     "email": "user@gmail.com",
     "password": "$2b$10$Z.599B8wNjBNiaQ0JfMBJeHp7p3O2pL3TTtIh/sy3FMOIdCWInG/W",
     "role": "user",
-    "isBlocked": false,
-    "isDeleted": false,
     "createdAt": {
       "$date": "2024-12-16T15:03:29.197Z"
     },
     "updatedAt": {
       "$date": "2024-12-16T15:03:29.197Z"
     },
-    "__v": 0
+    "__v": 0,
+    "isBlocked": false,
+    "isDeleted": false
   },
   {
     "_id": {
@@ -60,14 +61,14 @@
     "email": "tranhien190805@gmail.com",
     "password": "$2b$10$gwDW4/WIf45KmUgkfrVt/.pQ/vSEX0IySWmJ1RmIojPc5IMx1Yczu",
     "role": "user",
-    "isBlocked": false,
-    "isDeleted": false,
     "createdAt": {
       "$date": "2026-12-16T16:15:45.342Z"
     },
     "updatedAt": {
       "$date": "2026-12-16T16:15:45.342Z"
     },
-    "__v": 0
+    "__v": 0,
+    "isBlocked": false,
+    "isDeleted": false
   }
 ]

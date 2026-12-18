@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { laptopService } from "../../../core/services/laptop.service";
 import { useStoreContext } from "../../../context/MyContext";
 import { useState } from "react";
-import { message, Spin, Result } from "antd";
+import { message, Spin, Result, Rate, Empty } from "antd";
+import { reviewService } from "../../../core/services/review.service";
 import "./ProductDetail.css";
 
 type CartItem = {
@@ -31,6 +32,12 @@ const ProductDetail = () => {
   });
 
   const laptop = data?.laptop;
+
+  const { data: reviewData, isLoading: reviewsLoading } = useQuery({
+    queryKey: ["product-reviews", slug],
+    queryFn: () => reviewService.getProductReviews(slug as string),
+    enabled: Boolean(slug),
+  });
 
   // Chuyển mã thông số thành tên hiển thị
   const getOptionName = (
@@ -265,6 +272,15 @@ const ProductDetail = () => {
               {laptop.name}
             </h1>
 
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <Rate disabled allowHalf value={reviewData?.average || 0} />
+              <span>
+                {reviewData?.count
+                  ? `${Number(reviewData.average).toFixed(1)}/5 · ${reviewData.count} đánh giá`
+                  : "Chưa có đánh giá"}
+              </span>
+            </div>
+
             <div className="detail-price">
               {formatPrice(laptop.price)}
             </div>
@@ -440,6 +456,28 @@ const ProductDetail = () => {
               "Chưa có mô tả cho sản phẩm này."}
           </p>
 
+        </section>
+
+        <section className="detail-description-section" id="reviews">
+          <h2>Đánh giá và bình luận</h2>
+          {reviewsLoading ? (
+            <Spin />
+          ) : reviewData?.reviews?.length ? (
+            <div style={{ display: "grid", gap: 16 }}>
+              {reviewData.reviews.map((review: any) => (
+                <article key={review._id} style={{ padding: 16, border: "1px solid #e2e8f0", borderRadius: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                    <strong>{review.user?.name || "Khách hàng"}</strong>
+                    <span>{new Date(review.createdAt).toLocaleDateString("vi-VN")}</span>
+                  </div>
+                  <Rate disabled value={review.rating} style={{ fontSize: 16, margin: "6px 0" }} />
+                  <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{review.comment}</p>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <Empty description="Sản phẩm chưa có bình luận. Hãy là người đầu tiên đánh giá sau khi mua." />
+          )}
         </section>
 
       </div>

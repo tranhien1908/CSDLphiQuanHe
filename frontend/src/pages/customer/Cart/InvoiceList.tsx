@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-import { Button, Drawer, Descriptions, Row, Col, Tabs } from "antd";
+import { Button, Modal, Descriptions, Row, Col, Rate, Input, message, Empty } from "antd";
 import { STATUS_INVOICE } from "../../admin/ManageInvoice/utils";
 import styles from "../../admin/ManageInvoice/ManageInvoice.module.scss";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { reviewService } from "../../../core/services/review.service";
 
 // Định nghĩa kiểu dữ liệu cho hóa đơn
 interface LaptopSpecs {
@@ -47,13 +49,35 @@ interface Invoice {
   updatedAt: string;
 }
 
-interface InvoiceListProps {
-  invoices: Invoice[];
-}
-
 const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
   const [visible, setVisible] = useState(false); // Quản lý trạng thái Drawer
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null); // Lưu trữ hóa đơn được chọn
+  const [reviewTarget, setReviewTarget] = useState<Laptop | null>(null);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const queryClient = useQueryClient();
+  const canReview = Boolean(selectedInvoice && ["paid", "shipped", "completed"].includes(selectedInvoice.status));
+
+  const reviewStatusQuery = useQuery({
+    queryKey: ["my-reviews", selectedInvoice?._id],
+    queryFn: () => reviewService.getInvoiceReviewStatus(selectedInvoice!._id),
+    enabled: Boolean(visible && selectedInvoice && canReview),
+  });
+
+  const createReviewMutation = useMutation({
+    mutationFn: reviewService.createReview,
+    onSuccess: (_result, variables) => {
+      message.success("Đã gửi đánh giá sản phẩm.");
+      setReviewTarget(null);
+      setComment("");
+      setRating(0);
+      queryClient.invalidateQueries({ queryKey: ["my-reviews", variables.invoiceId] });
+      queryClient.invalidateQueries({ queryKey: ["product-reviews", variables.laptopId] });
+    },
+    onError: (error: any) => {
+      message.error(error.response?.data?.error || "Không thể gửi đánh giá.");
+    },
+  });
 
   // Hàm mở Drawer
   const showDrawer = () => {
@@ -69,6 +93,7 @@ const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
   // Hàm chọn hóa đơn để xem chi tiết
   const showInvoiceDetails = (invoice: Invoice) => {
     setSelectedInvoice(invoice);
+    setReviewTarget(null);
   };
 
   return (
@@ -78,20 +103,27 @@ const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
         Đơn hàng đã mua
       </Button>
 
-      {/* Drawer hiển thị thông tin chi tiết */}
-      <Drawer
+      {/* Hộp thoại giữa màn hình, cuộn nội dung bên trong */}
+      <Modal
         title="Danh sách đơn hàng"
-        placement="left" // Đặt vị trí của Drawer bên trái
-        closable={true}
-        onClose={closeDrawer}
+        centered
+        closable
+        onCancel={closeDrawer}
         open={visible}
-        width={600} // Chiều rộng của Drawer (để hiển thị 2 cột)
-        className="ant-drawer-custom"
-        style={{ marginTop: 110 }}
+        width="min(760px, calc(100vw - 32px))"
+        className="review-order-modal"
+        styles={{
+          body: {
+            maxHeight: "calc(100vh - 160px)",
+            overflowY: "auto",
+            overflowX: "hidden",
+            overscrollBehavior: "contain",
+          },
+        }}
       >
         <Row gutter={20}>
           {/* Cột danh sách hóa đơn */}
-          <Col span={12}>
+          <Col xs={24}>
             <div
               className="space-y-4"
               style={{
@@ -128,7 +160,7 @@ const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
           </Col>
 
           {/* Cột chi tiết hóa đơn */}
-          <Col span={12}>
+          <Col xs={24}>
             <p>
               <strong style={{ color: "#81c408", fontSize: 20 }}>
                 Thông tin đơn hàng
@@ -160,6 +192,81 @@ const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
                     {selectedInvoice.phoneNumber}
                   </Descriptions.Item>
                 </Descriptions>
+
+                <h3 style={{ marginTop: 24 }}>Sản phẩm trong đơn</h3>
+                <div style={{ display: "grid", gap: 14 }}>
+                  {selectedInvoice.items.map((item) => {
+                    const laptopId = String(item.laptop.id);
+                    const existingReview = reviewStatusQuery.data?.reviews?.find(
+                      (review: any) => String(review.laptop) === laptopId
+                    );
+
+                    return (
+                      <article key={laptopId} style={{ border: "1px solid #e2e8f0", borderRadius: 12, padding: 14 }}>
+                        <strong>{item.laptop.name}</strong>
+                        <p style={{ margin: "4px 0 10px", color: "#64748b" }}>
+                          {item.quantity} chiếc · {item.laptop.price.toLocaleString("vi-VN")} VND/chiếc
+                        </p>
+                        {existingReview ? (
+                          <div>
+                            <Rate disabled value={existingReview.rating} />
+                            <p style={{ margin: "6px 0 0", whiteSpace: "pre-wrap" }}>{existingReview.comment}</p>
+                          </div>
+                        ) : canReview ? (
+                          <Button
+                            type="primary"
+                            onClick={() => {
+                              setReviewTarget(item.laptop);
+                              setRating(0);
+                              setComment("");
+                            }}
+                          >
+                            Đánh giá sản phẩm
+                          </Button>
+                        ) : (
+                          <span style={{ color: "#64748b" }}>Có thể đánh giá sau khi đơn được thanh toán.</span>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {canReview && reviewTarget && (
+                  <section style={{ marginTop: 20, padding: 16, background: "#f8fafc", borderRadius: 12 }}>
+                    <h3>Đánh giá: {reviewTarget.name}</h3>
+                    <div style={{ margin: "10px 0" }}>
+                      <Rate value={rating} onChange={setRating} />
+                      <span style={{ marginLeft: 10 }}>{rating}/5 sao</span>
+                    </div>
+                    <Input.TextArea
+                      value={comment}
+                      onChange={(event) => setComment(event.target.value)}
+                      placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."
+                      maxLength={1000}
+                      showCount
+                      autoSize={{ minRows: 3, maxRows: 6 }}
+                    />
+                    <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                      <Button
+                        type="primary"
+                        loading={createReviewMutation.isPending}
+                        disabled={rating < 1 || comment.trim().length < 3}
+                        onClick={() => createReviewMutation.mutate({
+                          invoiceId: selectedInvoice._id,
+                          laptopId: String(reviewTarget.id),
+                          rating,
+                          comment,
+                        })}
+                      >
+                        Gửi đánh giá
+                      </Button>
+                      <Button onClick={() => setReviewTarget(null)}>Hủy</Button>
+                    </div>
+                  </section>
+                )}
+                {!reviewStatusQuery.isLoading && canReview && !reviewStatusQuery.data?.reviews?.length && !selectedInvoice.items.length && (
+                  <Empty description="Đơn hàng không có sản phẩm để đánh giá." />
+                )}
               </div>
             ) : (
               <p className="my-10">
@@ -168,7 +275,7 @@ const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
             )}
           </Col>
         </Row>
-      </Drawer>
+      </Modal>
     </div>
   );
 };

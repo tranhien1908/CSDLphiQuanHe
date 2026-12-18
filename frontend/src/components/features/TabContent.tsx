@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "react-router-dom";
-import { Empty, Spin, Alert } from "antd";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Empty, Spin, Alert, Pagination } from "antd";
 import LaptopCard from "./LaptopCard";
 import { laptopService } from "../../core/services/laptop.service";
 
 const TabContent = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const params = new URLSearchParams(location.search);
 
   const brand = params.get("brand");
@@ -14,15 +15,21 @@ const TabContent = () => {
   const processor = params.get("processor");
   const range = params.get("range");
   const sort = params.get("sort");
+  const inStock = params.get("inStock");
+  const page = Number(params.get("page") || 1);
+  const minPrice = range === "under15" ? 0 : range === "15to25" ? 15000000 : range === "25to35" ? 25000001 : range === "over35" ? 35000001 : undefined;
+  const maxPrice = range === "under15" ? 14999999 : range === "15to25" ? 25000000 : range === "25to35" ? 35000000 : undefined;
+  const sortBy = sort?.startsWith("price") ? "price" : "createdAt";
+  const sortOrder = sort === "price_asc" ? "asc" : "desc";
 
   const {
     data: laptopData,
     isLoading,
     isError
   } = useQuery({
-    queryKey: ["laptop-data", brand, name],
+    queryKey: ["laptop-data", brand, name, ram, processor, minPrice, maxPrice, sortBy, sortOrder, inStock, page],
     queryFn: () =>
-      laptopService.getAllLaptop({ brand, name })
+      laptopService.getAllLaptop({ brand, name, ram, processor, minPrice, maxPrice, sortBy, sortOrder, inStock, page, limit: 12 })
   });
 
   if (isLoading) {
@@ -43,66 +50,7 @@ const TabContent = () => {
     );
   }
 
-  let products: any[] = Array.isArray(laptopData)
-    ? [...laptopData]
-    : [];
-
-  // Lọc RAM
-  if (ram) {
-    products = products.filter(
-      (item) => item.specs?.ram === ram
-    );
-  }
-
-  // Lọc CPU
-  if (processor) {
-    products = products.filter(
-      (item) => item.specs?.processor === processor
-    );
-  }
-
-  // Lọc giá
-  if (range) {
-    products = products.filter((item) => {
-      const price = Number(item.price);
-
-      switch (range) {
-        case "under15":
-          return price < 15000000;
-
-        case "15to25":
-          return price >= 15000000 && price <= 25000000;
-
-        case "25to35":
-          return price > 25000000 && price <= 35000000;
-
-        case "over35":
-          return price > 35000000;
-
-        default:
-          return true;
-      }
-    });
-  }
-
-  // Sắp xếp giá tăng dần
-  if (sort === "price_asc") {
-    products.sort((a, b) => Number(a.price) - Number(b.price));
-  }
-
-  // Sắp xếp giá giảm dần
-  if (sort === "price_desc") {
-    products.sort((a, b) => Number(b.price) - Number(a.price));
-  }
-
-  // Sắp xếp mới nhất
-  if (sort === "newest") {
-    products.sort(
-      (a, b) =>
-        (Date.parse(b.createdAt) || 0) -
-        (Date.parse(a.createdAt) || 0)
-    );
-  }
+  const products: any[] = laptopData?.data || [];
 
   return (
     <div>
@@ -113,7 +61,7 @@ const TabContent = () => {
           fontWeight: 600
         }}
       >
-        Tìm thấy {products.length} sản phẩm
+        Tìm thấy {laptopData?.pagination?.total || 0} sản phẩm
       </div>
 
       {products.length === 0 ? (
@@ -123,6 +71,21 @@ const TabContent = () => {
           {products.map((item) => (
             <LaptopCard key={item._id} item={item} />
           ))}
+        </div>
+      )}
+      {laptopData?.pagination?.total > 12 && (
+        <div className="d-flex justify-content-center mt-4">
+          <Pagination
+            current={page}
+            pageSize={12}
+            total={laptopData.pagination.total}
+            showSizeChanger={false}
+            onChange={(nextPage) => {
+              const next = new URLSearchParams(location.search);
+              next.set("page", String(nextPage));
+              navigate(`/shop?${next.toString()}`);
+            }}
+          />
         </div>
       )}
     </div>
