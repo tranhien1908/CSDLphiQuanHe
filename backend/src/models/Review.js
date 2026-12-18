@@ -25,7 +25,8 @@ const reviewSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-reviewSchema.index({ laptop: 1, user: 1 }, { unique: true });
+// Mỗi user được đánh giá lại cùng sản phẩm khi mua ở một đơn hàng khác.
+reviewSchema.index({ invoice: 1, laptop: 1, user: 1 }, { unique: true });
 reviewSchema.index({ laptop: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Review", reviewSchema);

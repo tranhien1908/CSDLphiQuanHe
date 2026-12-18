@@ -129,7 +129,7 @@ const Cart = () => {
     mutationFn: invoiceService.createInvoice,
 
     onSuccess: (res) => {
-      message.success("Hóa đơn đã được tạo");
+      message.success("Đơn hàng đã được tạo");
       localStorage.removeItem(`CART_${user?.id}`);
       setLocalData([]);
       setInvoiceData(res);
@@ -139,7 +139,7 @@ const Cart = () => {
     },
 
     onError: () => {
-      message.error("Không thể tạo hóa đơn");
+      message.error("Không thể tạo đơn hàng");
     },
   });
 
@@ -170,9 +170,9 @@ const Cart = () => {
       setIsChange(!isChange);
       refetch();
 
-      message.success("Đã cập nhật trạng thái hóa đơn");
+      message.success("Đã cập nhật trạng thái đơn hàng");
     } catch {
-      message.error("Không thể cập nhật hóa đơn");
+      message.error("Không thể cập nhật đơn hàng");
     }
   };
 

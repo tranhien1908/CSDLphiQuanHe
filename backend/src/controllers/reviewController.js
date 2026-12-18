@@ -51,7 +51,11 @@ exports.getInvoiceReviewStatus = async (req, res) => {
     if (!invoice) return res.status(404).json({ error: "Không tìm thấy đơn hàng." });
 
     const laptopIds = invoice.items.map((item) => item.laptop.id);
-    const reviews = await Review.find({ user: req.user.id, laptop: { $in: laptopIds } })
+    const reviews = await Review.find({
+      invoice: invoice._id,
+      user: req.user.id,
+      laptop: { $in: laptopIds },
+    })
       .select("laptop rating comment createdAt")
       .lean();
     res.status(200).json({ eligible: eligibleStatuses.includes(invoice.status), reviews });
@@ -103,7 +107,7 @@ exports.createReview = async (req, res) => {
     res.status(201).json({ message: "Cảm ơn bạn đã đánh giá sản phẩm.", review });
   } catch (error) {
     if (error.code === 11000) {
-      return res.status(409).json({ error: "Bạn đã đánh giá sản phẩm này rồi." });
+      return res.status(409).json({ error: "Bạn đã đánh giá sản phẩm này trong đơn hàng này rồi." });
     }
     if (error.name === "ValidationError") {
       return res.status(400).json({ error: error.message });

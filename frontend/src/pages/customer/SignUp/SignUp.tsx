@@ -140,12 +140,12 @@ const SignUp = () => {
                 htmlType="submit"
                 block
               >
-                Log in
+                Đăng ký
               </Button>
             </Form.Item>
           </Form>
           <p>
-            Đã có tài khoản? Nhấn <a href="/login">Đăng nhập</a>
+            Đã có tài khoản? <a href="/login">Đăng nhập</a>
           </p>
         </div>
       </div>

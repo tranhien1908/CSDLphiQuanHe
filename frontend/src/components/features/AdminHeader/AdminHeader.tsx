@@ -11,7 +11,7 @@ const AdminHeader = () => {
   const navigate = useNavigate();
 
   const pageTitle = location.pathname.startsWith("/admin/invoice")
-    ? "Quản lý hóa đơn"
+    ? "Quản lý đơn hàng"
     : location.pathname.startsWith("/admin/laptop")
     ? "Quản lý laptop"
     : "Tổng quan hệ thống";

@@ -14,20 +14,9 @@ const Footer = () => {
               </a>
             </div>
             <div className="col-lg-6">
-              <div className="position-relative mx-auto">
-                <input
-                  className="form-control border-0 w-100 py-3 px-4 rounded-pill"
-                  type="email"
-                  placeholder="Your Email"
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary border-0 border-secondary py-3 px-4 position-absolute rounded-pill text-white"
-                  style={{ top: 0, right: 0 }}
-                >
-                  Subscribe Now
-                </button>
-              </div>
+              <p className="text-secondary mb-0 pt-3">
+                Chọn laptop phù hợp cho học tập, công việc và giải trí.
+              </p>
             </div>
             <div className="col-lg-3">
               <div className="d-flex justify-content-end pt-3">
@@ -62,77 +51,53 @@ const Footer = () => {
         <div className="row g-5">
           <div className="col-lg-3 col-md-6">
             <div className="footer-item">
-              <h4 className="text-light mb-3">Why People Like us!</h4>
+              <h4 className="text-light mb-3">Vì sao chọn NEXA?</h4>
               <p className="mb-4">
-                Typesetting, remaining essentially unchanged. It was popularised
-                in the 1960s with the like Aldus PageMaker including of Lorem
-                Ipsum.
+                Laptop chính hãng, thông tin cấu hình rõ ràng và nhiều lựa chọn
+                phù hợp cho học tập, công việc và giải trí.
               </p>
               <a
                 href="#"
                 className="btn border-secondary py-2 px-4 rounded-pill text-primary"
               >
-                Read More
+                Tìm hiểu thêm
               </a>
             </div>
           </div>
           <div className="col-lg-3 col-md-6">
             <div className="d-flex flex-column text-start footer-item">
-              <h4 className="text-light mb-3">Shop Info</h4>
-              <a className="btn-link" href="#">
-                About Us
+              <h4 className="text-light mb-3">Khám phá</h4>
+              <a className="btn-link" href="/">
+                Trang chủ
               </a>
-              <a className="btn-link" href="#">
-                Contact Us
-              </a>
-              <a className="btn-link" href="#">
-                Privacy Policy
-              </a>
-              <a className="btn-link" href="#">
-                Terms & Condition
-              </a>
-              <a className="btn-link" href="#">
-                Return Policy
-              </a>
-              <a className="btn-link" href="#">
-                FAQs & Help
+              <a className="btn-link" href="/shop">
+                Cửa hàng
               </a>
             </div>
           </div>
           <div className="col-lg-3 col-md-6">
             <div className="d-flex flex-column text-start footer-item">
-              <h4 className="text-light mb-3">Account</h4>
-              <a className="btn-link" href="#">
-                My Account
+              <h4 className="text-light mb-3">Tài khoản và đơn hàng</h4>
+              <a className="btn-link" href="/login">
+                Đăng nhập
               </a>
-              <a className="btn-link" href="#">
-                Shop Details
+              <a className="btn-link" href="/cart">
+                Giỏ hàng
               </a>
-              <a className="btn-link" href="#">
-                Shopping Cart
-              </a>
-              <a className="btn-link" href="#">
-                Wishlist
-              </a>
-              <a className="btn-link" href="#">
-                Order History
-              </a>
-              <a className="btn-link" href="#">
-                International Orders
+              <a className="btn-link" href="/cart">
+                Đơn hàng đã mua
               </a>
             </div>
           </div>
           <div className="col-lg-3 col-md-6">
             <div className="footer-item">
-              <h4 className="text-light mb-3">Contact</h4>
-              <p>Address: 1429 Netus Rd, NY 48247</p>
-              <p>Email: Example@gmail.com</p>
-              <p>Phone: +0123 4567 8910</p>
-              <p>Payment Accepted</p>
+              <h4 className="text-light mb-3">Liên hệ</h4>
+              <p>Thông tin liên hệ đang được cập nhật.</p>
+              <p>Phương thức thanh toán</p>
               <img
                 src="img/payment.png"
                 className="img-fluid"
-                alt="Payment Methods"
+                alt="Các phương thức thanh toán"
               />
             </div>
           </div>

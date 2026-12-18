@@ -109,6 +109,7 @@ const InvoiceList: React.FC<{ invoices: Invoice[] }> = ({ invoices }) => {
         centered
         closable
         onCancel={closeDrawer}
+        footer={null}
         open={visible}
         width="min(760px, calc(100vw - 32px))"
         className="review-order-modal"
