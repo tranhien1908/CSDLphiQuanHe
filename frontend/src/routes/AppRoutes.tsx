@@ -13,6 +13,7 @@ import Login from "../pages/customer/Login/Login";
 import SignUp from "../pages/customer/SignUp/SignUp";
 import Cart from "../pages/customer/Cart/Cart";
 import Shop from "../pages/Shop";
+import Dashboard from "../pages/admin/Dashboard/Dashboard";
 
 const AppRoutes = () => {
   return (
@@ -36,6 +37,8 @@ const AppRoutes = () => {
           element={<RoleBaseLayout roles={["admin"]} endpoint="/login" />}
         >
           <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<Dashboard />} />
+            <Route path="/admin/dashboard" element={<Dashboard />} />
             <Route path="/admin/laptop" element={<ManageLaptop />} />
             <Route path="/admin/invoice" element={<ManageInvoice />} />
           </Route>

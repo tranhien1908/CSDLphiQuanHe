@@ -1,53 +1,73 @@
-[{
-  "_id": {
-    "$oid": "673b6c4ccc9e3ae23be612aa"
+[
+  {
+    "_id": {
+      "$oid": "673b6c4ccc9e3ae23be612aa"
+    },
+    "name": "Admin",
+    "email": "admin@gmail.com",
+    "password": "$2b$10$gbqaCl.y2Rx9QumTiV0I2.iV59kYgzLlKodfegJzWwfhlQDKHq3B.",
+    "role": "admin",
+    "status": "active",
+    "createdAt": {
+      "$date": "2024-11-18T16:33:16.338Z"
+    },
+    "updatedAt": {
+      "$date": "2024-11-18T18:57:06.612Z"
+    },
+    "__v": 0
   },
-  "name": "Windy",
-  "email": "admin@gmail.com",
-  "password": "$2b$10$gbqaCl.y2Rx9QumTiV0I2.iV59kYgzLlKodfegJzWwfhlQDKHq3B.",
-  "role": "admin",
-  "status": "active",
-  "createdAt": {
-    "$date": "2024-11-18T16:33:16.338Z"
+  {
+    "_id": {
+      "$oid": "675ee6ecd5d0e53ff381206b"
+    },
+    "name": "Sang",
+    "email": "sang1@gmail.com",
+    "password": "$2b$10$zCO9Eezp3TmZMyEQ46Rx2eGzmg77zBPj9O8281ffgffKjzgijyHDS",
+    "role": "user",
+    "isBlocked": false,
+    "isDeleted": false,
+    "createdAt": {
+      "$date": "2024-12-15T14:25:48.509Z"
+    },
+    "updatedAt": {
+      "$date": "2024-12-15T14:25:48.509Z"
+    },
+    "__v": 0
   },
-  "updatedAt": {
-    "$date": "2024-11-18T18:57:06.612Z"
+  {
+    "_id": {
+      "$oid": "67604141f486339bb16b3aac"
+    },
+    "name": "User",
+    "email": "user@gmail.com",
+    "password": "$2b$10$Z.599B8wNjBNiaQ0JfMBJeHp7p3O2pL3TTtIh/sy3FMOIdCWInG/W",
+    "role": "user",
+    "isBlocked": false,
+    "isDeleted": false,
+    "createdAt": {
+      "$date": "2024-12-16T15:03:29.197Z"
+    },
+    "updatedAt": {
+      "$date": "2024-12-16T15:03:29.197Z"
+    },
+    "__v": 0
   },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "675ee6ecd5d0e53ff381206b"
-  },
-  "name": "Windy",
-  "email": "sang1@gmail.com",
-  "password": "$2b$10$zCO9Eezp3TmZMyEQ46Rx2eGzmg77zBPj9O8281ffgffKjzgijyHDS",
-  "role": "user",
-  "isBlocked": false,
-  "isDeleted": false,
-  "createdAt": {
-    "$date": "2024-12-15T14:25:48.509Z"
-  },
-  "updatedAt": {
-    "$date": "2024-12-15T14:25:48.509Z"
-  },
-  "__v": 0
-},
-{
-  "_id": {
-    "$oid": "67604141f486339bb16b3aac"
-  },
-  "name": "Windy",
-  "email": "user@gmail.com",
-  "password": "$2b$10$Z.599B8wNjBNiaQ0JfMBJeHp7p3O2pL3TTtIh/sy3FMOIdCWInG/W",
-  "role": "user",
-  "isBlocked": false,
-  "isDeleted": false,
-  "createdAt": {
-    "$date": "2024-12-16T15:03:29.197Z"
-  },
-  "updatedAt": {
-    "$date": "2024-12-16T15:03:29.197Z"
-  },
-  "__v": 0
-}]
+  {
+    "_id": {
+      "$oid": "6b22b93138aa8a901aa4a6d9"
+    },
+    "name": "Hiền Trần",
+    "email": "tranhien190805@gmail.com",
+    "password": "$2b$10$gwDW4/WIf45KmUgkfrVt/.pQ/vSEX0IySWmJ1RmIojPc5IMx1Yczu",
+    "role": "user",
+    "isBlocked": false,
+    "isDeleted": false,
+    "createdAt": {
+      "$date": "2026-12-16T16:15:45.342Z"
+    },
+    "updatedAt": {
+      "$date": "2026-12-16T16:15:45.342Z"
+    },
+    "__v": 0
+  }
+]

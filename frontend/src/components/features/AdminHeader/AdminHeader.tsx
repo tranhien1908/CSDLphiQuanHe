@@ -14,7 +14,7 @@ const AdminHeader = () => {
     ? "Quản lý hóa đơn"
     : location.pathname.startsWith("/admin/laptop")
     ? "Quản lý laptop"
-    : "Trang quản trị";
+    : "Tổng quan hệ thống";
 
   const handleSignOut = () => {
     localStorage.removeItem("TOKEN");

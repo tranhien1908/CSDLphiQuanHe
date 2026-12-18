@@ -1,8 +1,9 @@
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ConfigProvider, Menu } from "antd";
-import { MdLaptopChromebook } from "react-icons/md";
+import { MdLaptopChromebook, MdDashboard } from "react-icons/md";
 import { LiaFileInvoiceDollarSolid } from "react-icons/lia";
 import { FaLaptop } from "react-icons/fa";
+
 import styles from "./AdminLayout.module.scss";
 import AdminHeader from "../features/AdminHeader/AdminHeader";
 
@@ -14,22 +15,31 @@ const AdminLayout = () => {
     ? "laptop"
     : location.pathname.startsWith("/admin/invoice")
     ? "invoice"
-    : "";
+    : "dashboard";
 
   const items = [
+    {
+      key: "dashboard",
+      icon: <MdDashboard />,
+      label: "Tổng quan",
+    },
     {
       key: "invoice",
       icon: <LiaFileInvoiceDollarSolid />,
       label: "Quản lý hóa đơn",
-      onClick: () => navigate("/admin/invoice"),
     },
     {
       key: "laptop",
       icon: <MdLaptopChromebook />,
       label: "Quản lý laptop",
-      onClick: () => navigate("/admin/laptop"),
     },
   ];
+
+  const handleMenuClick = ({ key }: { key: string }) => {
+    if (key === "dashboard") navigate("/admin/dashboard");
+    if (key === "invoice") navigate("/admin/invoice");
+    if (key === "laptop") navigate("/admin/laptop");
+  };
 
   return (
     <ConfigProvider
@@ -60,8 +70,9 @@ const AdminLayout = () => {
           <Menu
             mode="inline"
             theme="dark"
-            selectedKeys={selectedKey ? [selectedKey] : []}
+            selectedKeys={[selectedKey]}
             items={items}
+            onClick={handleMenuClick}
             className={styles.menu}
           />
 
