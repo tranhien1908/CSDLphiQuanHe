@@ -277,7 +277,7 @@ const Dashboard = () => {
         </Link>
 
         <Link to="/admin/invoice">
-          Quản lý hóa đơn →
+          Quản lý đơn hàng →
         </Link>
       </div>
     </div>

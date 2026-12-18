@@ -66,33 +66,33 @@ const Login = () => {
               name="email"
               label="Email"
               rules={[
-                { required: true, message: "Please input your email!" },
-                { type: "email", message: "The input is not a valid email!" },
+                { required: true, message: "Vui lòng nhập email." },
+                { type: "email", message: "Email chưa đúng định dạng." },
               ]}
             >
               <Input
                 size="large"
                 prefix={<UserOutlined />}
-                placeholder="Enter your email"
+                placeholder="Nhập email của bạn"
               />
             </Form.Item>
 
             <Form.Item
               name="password"
-              label="Password"
+              label="Mật khẩu"
               rules={[
-                { required: true, message: "Please input your password!" },
+                { required: true, message: "Vui lòng nhập mật khẩu." },
               ]}
             >
               <Input.Password
                 prefix={<LockOutlined />}
-                placeholder="Enter your password"
+                placeholder="Nhập mật khẩu"
                 size="large"
               />
             </Form.Item>
 
             <Form.Item name="remember" valuePropName="checked">
-              <Checkbox>Remember me</Checkbox>
+              <Checkbox>Ghi nhớ đăng nhập</Checkbox>
             </Form.Item>
 
             {error && (
@@ -114,7 +114,7 @@ const Login = () => {
                 htmlType="submit"
                 block
               >
-                Log in
+                Đăng nhập
               </Button>
             </Form.Item>
           </Form>

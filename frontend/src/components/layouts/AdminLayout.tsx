@@ -26,7 +26,7 @@ const AdminLayout = () => {
     {
       key: "invoice",
       icon: <LiaFileInvoiceDollarSolid />,
-      label: "Quản lý hóa đơn",
+      label: "Quản lý đơn hàng",
     },
     {
       key: "laptop",

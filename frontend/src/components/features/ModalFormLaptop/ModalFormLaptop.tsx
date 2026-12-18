@@ -54,12 +54,12 @@ const ModalFormLaptop = ({
       };
 
       img.onerror = () => {
-        message.error("Failed to process image");
+        message.error("Không thể xử lý ảnh. Vui lòng chọn ảnh khác.");
       };
     };
 
     reader.onerror = () => {
-      message.error("Failed to upload image");
+      message.error("Tải ảnh lên thất bại. Vui lòng thử lại.");
     };
 
     reader.readAsDataURL(file);
@@ -106,7 +106,7 @@ const ModalFormLaptop = ({
           <div>
             <Form.Item
               name="name"
-              label="Tên Laptop"
+              label="Tên laptop"
               rules={[
                 { required: true, message: "Vui lòng nhập tên sản phẩm" },
               ]}
@@ -116,7 +116,7 @@ const ModalFormLaptop = ({
 
             <Form.Item
               name="brand"
-              label="Thương Hiệu"
+              label="Thương hiệu"
               rules={[{ required: true, message: "Vui lòng chọn thương hiệu" }]}
             >
               <Select placeholder="Chọn thương hiệu">
@@ -144,7 +144,7 @@ const ModalFormLaptop = ({
               </Form.Item>
               <Form.Item
                 name="quantity"
-                label="Số Lượng"
+                label="Số lượng"
                 rules={[
                   {
                     required: true,
@@ -181,19 +181,19 @@ const ModalFormLaptop = ({
 
         <Form.Item
           name="description"
-          label="Mô Tả"
+          label="Mô tả"
           rules={[{ required: true, message: "Vui lòng nhập mô tả sản phẩm" }]}
         >
           <Input.TextArea placeholder="Nhập mô tả sản phẩm" rows={3} />
         </Form.Item>
 
         <Form.Item
-          label={<div className={styles.session}>Thông Số Kỹ Thuật</div>}
+          label={<div className={styles.session}>Thông số kỹ thuật</div>}
         >
           <div className={styles.Specifications}>
             <Form.Item
               name={["specs", "processor"]}
-              label="Bộ Xử Lý (Processor)"
+              label="Bộ xử lý"
               rules={[{ required: true, message: "Vui lòng chọn bộ xử lý" }]}
             >
               <Select placeholder="Chọn bộ xử lý">
@@ -207,7 +207,7 @@ const ModalFormLaptop = ({
 
             <Form.Item
               name={["specs", "ram"]}
-              label="Bộ Nhớ RAM"
+              label="Bộ nhớ RAM"
               rules={[{ required: true, message: "Vui lòng chọn RAM" }]}
             >
               <Select placeholder="Chọn RAM">
@@ -221,7 +221,7 @@ const ModalFormLaptop = ({
 
             <Form.Item
               name={["specs", "storage"]}
-              label="Dung Lượng Lưu Trữ"
+              label="Dung lượng lưu trữ"
               rules={[
                 { required: true, message: "Vui lòng chọn dung lượng lưu trữ" },
               ]}
@@ -239,7 +239,7 @@ const ModalFormLaptop = ({
           <div className={styles.Specifications}>
             <Form.Item
               name={["specs", "screen"]}
-              label="Kích Thước Màn Hình"
+              label="Kích thước màn hình"
               rules={[
                 {
                   required: true,
@@ -258,7 +258,7 @@ const ModalFormLaptop = ({
 
             <Form.Item
               name={["specs", "battery"]}
-              label="Thời Lượng Pin"
+              label="Thời lượng pin"
               rules={[
                 { required: true, message: "Vui lòng chọn thời lượng pin" },
               ]}
@@ -274,7 +274,7 @@ const ModalFormLaptop = ({
 
             <Form.Item
               name={["specs", "weight"]}
-              label="Trọng Lượng (kg)"
+              label="Trọng lượng (kg)"
               rules={[
                 {
                   required: true,
