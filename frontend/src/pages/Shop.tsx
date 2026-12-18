@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useStoreContext } from "../context/MyContext";
 import TabContent from "../components/features/TabContent";
+import { Input } from "antd";
 
 const Shop = () => {
   const { options } = useStoreContext();
@@ -10,6 +11,7 @@ const Shop = () => {
 
   const changeFilter = (key: string, value: string) => {
     const next = new URLSearchParams(location.search);
+    if (key !== "page") next.delete("page");
 
     if (value) {
       next.set(key, value);
@@ -50,6 +52,17 @@ const Shop = () => {
 
         <div className="row g-3">
 
+          <div className="col-12 col-md-6 col-lg-4">
+            <label className="form-label">Tìm theo tên</label>
+            <Input.Search
+              key={params.get("name") || "empty-search"}
+              allowClear
+              placeholder="Ví dụ: Lenovo Legion"
+              defaultValue={params.get("name") || ""}
+              onSearch={(value) => changeFilter("name", value.trim())}
+            />
+          </div>
+
           <div className="col-12 col-md-6 col-lg-3">
             <label className="form-label">Hãng laptop</label>
             <select
@@ -64,6 +77,19 @@ const Shop = () => {
                   {brand.name}
                 </option>
               ))}
+            </select>
+          </div>
+
+          <div className="col-12 col-md-6 col-lg-3">
+            <label className="form-label">Tình trạng hàng</label>
+            <select
+              className="form-select"
+              value={params.get("inStock") || ""}
+              onChange={(e) => changeFilter("inStock", e.target.value)}
+            >
+              <option value="">Tất cả sản phẩm</option>
+              <option value="true">Còn hàng</option>
+              <option value="false">Hết hàng</option>
             </select>
           </div>
 

@@ -1,16 +1,8 @@
-exports.getLaptopOptions = (req, res) => {
+const Laptop = require("../models/Laptop");
+
+exports.getLaptopOptions = async (req, res) => {
   const options = {
-    brands: [
-      // { key: "apple", name: "Apple" },
-      { key: "dell", name: "Dell" },
-      { key: "hp", name: "HP" },
-      // { key: "asus", name: "Asus" },
-      { key: "lenovo", name: "Lenovo" },
-      { key: "acer", name: "Acer" },
-      // { key: "msi", name: "MSI" },
-      // { key: "razer", name: "Razer" },
-      // { key: "samsung", name: "Samsung" },
-    ],
+    brands: [],
     processors: [
       { key: "intel_i3", name: "Intel Core i3" },
       { key: "intel_i5", name: "Intel Core i5" },
@@ -54,5 +46,14 @@ exports.getLaptopOptions = (req, res) => {
     ],
   };
 
-  res.status(200).json(options);
+  try {
+    const brands = await Laptop.distinct("brand", { isDeleted: { $ne: true } });
+    options.brands = brands
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "vi"))
+      .map((brand) => ({ key: brand, name: brand }));
+    res.status(200).json(options);
+  } catch (error) {
+    res.status(500).json({ error: "Không thể tải danh sách bộ lọc." });
+  }
 };

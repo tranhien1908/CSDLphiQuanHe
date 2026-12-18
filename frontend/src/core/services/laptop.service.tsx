@@ -1,15 +1,15 @@
 import api from "../config/api";
 
 class LaptopService {
-  async getAllLaptop({ name, brand }: any) {
+  async getAllLaptop(params: Record<string, unknown>) {
     const res = await api.get("/laptops", {
-      params: { name, brand }, // Thêm name vào query parameters
+      params,
     });
     return res.data;
   }
 
   async deleteLaptop(id: any) {
-    const res = await api.delete(`/laptops/${id}`);
+    const res = await api.patch(`/laptops/${id}`);
     return res.data;
   }
 

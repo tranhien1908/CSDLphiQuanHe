@@ -1,13 +1,18 @@
 HƯỚNG DẪN CHẠY DỰ ÁN
-Trong Source_Code_Laptop_shop:
-- Với MongoDB, import các file json trong folder csdl
+Trong thư mục project:
+- MongoDB: backend/.env phải có MONGO_URI trỏ đúng database cần dùng.
+- Đồng bộ users từ file project mà không xóa users khác: vào backend chạy `npm run sync:users`.
+- Các file trong csdl là MongoDB Extended JSON. Nếu import bằng Compass, chọn định dạng JSON (không chọn JSON Lines) và bật Drop collection before import chỉ khi muốn thay toàn bộ collection.
 - Với backend: 
-  - .env: Thiết lập MONGO_URI= Để connect được tới mongodb
   - npm install
   - npm start
+  - API quản trị sản phẩm và đơn hàng yêu cầu đăng nhập admin; khách cần đăng nhập để tạo và xem đơn của mình.
 - Với frontend:
   - npm install
   - npm run dev
+  - Có thể đặt `VITE_API_URL` trong frontend/.env để đổi địa chỉ backend; mặc định là `http://localhost:8000`.
+- Trang cửa hàng hỗ trợ tìm theo tên, lọc theo hãng/CPU/RAM/khoảng giá/tình trạng hàng, sắp xếp và phân trang.
+- Người mua có thể đánh giá 1–5 sao và bình luận từ chi tiết đơn đã thanh toán; đánh giá hiển thị công khai ở trang chi tiết laptop. Mỗi user chỉ đánh giá một lần cho mỗi sản phẩm.
 
 Tài khoản admin: 
 	admin@gmail.com

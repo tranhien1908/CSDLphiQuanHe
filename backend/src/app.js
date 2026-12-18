@@ -6,6 +6,7 @@ const userRoutes = require("./routes/userRouter");
 const laptopRoutes = require("./routes/laptopRoutes");
 const optionsRoutes = require("./routes/optionsRouter");
 const invoiceRoutes = require("./routes/invoiceRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
 require("dotenv").config();
 
 const app = express();
@@ -32,5 +33,6 @@ app.use("/api/users", userRoutes);
 app.use("/api/laptops", laptopRoutes);
 app.use("/api/options", optionsRoutes);
 app.use("/api/invoices", invoiceRoutes);
+app.use("/api/reviews", reviewRoutes);
 
 module.exports = app;

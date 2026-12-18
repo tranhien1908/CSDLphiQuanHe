@@ -5,14 +5,23 @@ const Stripe = require("stripe");
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);
 const mongoose = require("mongoose");
 
+const getCurrentUser = (req) => User.findById(req.user?.id);
+
 exports.createInvoice = async (req, res) => {
   try {
-    const { userId, items, address, phoneNumber } = req.body;
+    const { items, address, phoneNumber } = req.body;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "Đơn hàng cần có ít nhất một sản phẩm." });
+    }
+    if (!address?.trim() || !phoneNumber?.trim()) {
+      return res.status(400).json({ error: "Vui lòng nhập địa chỉ và số điện thoại." });
+    }
 
     // Kiểm tra người dùng
-    const user = await User.findById(userId);
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
+    const user = await getCurrentUser(req);
+    if (!user || user.isBlocked || user.isDeleted || user.status === "blocked") {
+      return res.status(403).json({ error: "Tài khoản không thể đặt hàng." });
     }
 
     // Tính tổng tiền và chuẩn bị thông tin chi tiết laptop
@@ -20,15 +29,25 @@ exports.createInvoice = async (req, res) => {
     const itemDetails = [];
 
     for (const item of items) {
+      const quantity = Number(item.quantity);
+      if (!mongoose.isValidObjectId(item.laptop) || !Number.isInteger(quantity) || quantity < 1) {
+        return res.status(400).json({ error: "Sản phẩm hoặc số lượng trong đơn không hợp lệ." });
+      }
       const laptop = await Laptop.findById(item.laptop);
-      if (!laptop) {
+      if (!laptop || laptop.isDeleted) {
         return res
           .status(404)
           .json({ error: `Laptop with ID ${item.laptop} not found` });
       }
 
+      if (laptop.quantity != null && quantity > laptop.quantity) {
+        return res.status(409).json({
+          error: `Sản phẩm ${laptop.name} chỉ còn ${laptop.quantity} chiếc.`,
+        });
+      }
+
       // Tính giá trị dựa trên số lượng
-      const priceForItem = laptop.price * item.quantity;
+      const priceForItem = laptop.price * quantity;
       totalAmount += priceForItem;
 
       itemDetails.push({
@@ -40,7 +59,7 @@ exports.createInvoice = async (req, res) => {
           specs: laptop.specs,
           image: laptop.image,
         },
-        quantity: item.quantity,
+        quantity,
       });
     }
 
@@ -81,10 +100,22 @@ exports.createInvoice = async (req, res) => {
 
 exports.getInvoice = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: "Mã đơn hàng không hợp lệ." });
+    }
     const invoice = await Invoice.findById(req.params.id);
 
     if (!invoice) {
       return res.status(404).json({ error: "Invoice not found" });
+    }
+
+    const user = await getCurrentUser(req);
+    if (!user || user.isBlocked || user.isDeleted || user.status === "blocked") {
+      return res.status(403).json({ error: "Tài khoản không được truy cập đơn hàng." });
+    }
+    const isOwner = invoice.user.id.toString() === req.user.id;
+    if (!user || (user.role !== "admin" && !isOwner)) {
+      return res.status(403).json({ error: "Bạn không có quyền xem đơn hàng này." });
     }
 
     res.status(200).json(invoice);
@@ -134,7 +165,9 @@ exports.getAllInvoices = async (req, res) => {
       phoneNumber: phoneNumber
         ? { $regex: new RegExp(phoneNumber.trim(), "i") }
         : undefined, // Không phân biệt hoa thường,
-      "user.id": userId ? new mongoose.Types.ObjectId(userId) : undefined,
+      "user.id": userId && mongoose.isValidObjectId(userId)
+        ? new mongoose.Types.ObjectId(userId)
+        : undefined,
     });
 
     // Loại bỏ các trường có giá trị undefined
@@ -142,6 +175,15 @@ exports.getAllInvoices = async (req, res) => {
       if (filter[key] === undefined) {
         delete filter[key];
       }
+    }
+
+    const currentUser = await getCurrentUser(req);
+    if (!currentUser) return res.status(401).json({ error: "Tài khoản không tồn tại." });
+    if (currentUser.isBlocked || currentUser.isDeleted || currentUser.status === "blocked") {
+      return res.status(403).json({ error: "Tài khoản không được truy cập đơn hàng." });
+    }
+    if (currentUser.role !== "admin") {
+      filter["user.id"] = currentUser._id;
     }
 
     // Truy vấn dữ liệu với filter, nếu filter trống thì lấy tất cả hóa đơn
@@ -162,6 +204,19 @@ exports.updateInvoice = async (req, res) => {
     const invoice = await Invoice.findById(invoiceId);
     if (!invoice) {
       return res.status(404).json({ error: "Hóa đơn không tồn tại." });
+    }
+
+    const currentUser = await getCurrentUser(req);
+    const isOwner = invoice.user.id.toString() === req.user.id;
+    const isAdmin = currentUser?.role === "admin";
+    if (!currentUser || currentUser.isBlocked || currentUser.isDeleted || currentUser.status === "blocked") {
+      return res.status(403).json({ error: "Tài khoản không được cập nhật đơn hàng." });
+    }
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ error: "Bạn không có quyền cập nhật đơn hàng này." });
+    }
+    if (!isAdmin && (items || status !== "paid")) {
+      return res.status(403).json({ error: "Khách hàng chỉ được xác nhận thanh toán đơn của mình." });
     }
 
     // Cập nhật trạng thái hóa đơn (nếu có)
